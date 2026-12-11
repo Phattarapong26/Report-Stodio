@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: report-studio-db
+    environment:
+      - POSTGRES_DB=report_studio
+      - POSTGRES_USER=report_studio
+      - POSTGRES_PASSWORD=report_studio_pass
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U report_studio -d report_studio"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  va-report:
+    build: .
+    container_name: va-report
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8787:8787"
+    volumes:
+      - va_report_data:/app/data
+    environment:
+      - DATABASE_URL=postgres://report_studio:report_studio_pass@postgres:5432/report_studio
+      - VA_LLM_URL=${VA_LLM_URL:-http://host.docker.internal:11434/v1}
+      - VA_LLM_MODEL=${VA_LLM_MODEL:-qwen3.5:9b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+volumes:
+  va_report_data:
+  pg_data:

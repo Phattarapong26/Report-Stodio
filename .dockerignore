@@ -1,0 +1,6 @@
+target/
+.git/
+va_out/
+*.sqlite
+*.sqlite-journal
+.DS_Store

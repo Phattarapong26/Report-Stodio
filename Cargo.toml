@@ -1,0 +1,18 @@
+[package]
+name = "va-report"
+version = "0.1.0"
+edition = "2021"
+description = "CxDAST scan JSON -> Thai VA report (NCSA style, .docx + .pdf) with knowledge-base grounding and local LLM polish"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "2", features = ["json"] }
+rusqlite = { version = "0.31", features = ["bundled"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+postgres = { version = "0.19", features = ["with-serde_json-1"] }
+
+[profile.release]
+opt-level = 2
+debug = false
+panic = "abort"

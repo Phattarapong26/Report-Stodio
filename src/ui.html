@@ -1,0 +1,3343 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report Studio — Enterprise VA Report Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+<style>
+  :root {
+    --bg: #0B0E11;
+    --surface: #14181D;
+    --elevated: #1B2028;
+    --elevated-2: #222832;
+    --border: #262C36;
+    --border-soft: rgba(255, 255, 255, 0.06);
+    --gold: #F0B90B;
+    --gold-hover: #FCD535;
+    --gold-dim: rgba(240, 185, 11, 0.12);
+    --gold-border: rgba(240, 185, 11, 0.5);
+    --text: #EAECEF;
+    --text-sec: #9CA3AF;
+    --text-muted: #6B7280;
+    --green: #0ECB81;
+    --green-bg: rgba(14, 203, 129, 0.12);
+    --critical: #F6465D;
+    --critical-bg: rgba(246, 70, 93, 0.14);
+    --high: #FF6B35;
+    --high-bg: rgba(255, 107, 53, 0.14);
+    --medium: #F0B90B;
+    --medium-bg: rgba(240, 185, 11, 0.14);
+    --low: #0ECB81;
+    --low-bg: rgba(14, 203, 129, 0.14);
+    --info: #848E9C;
+    --info-bg: rgba(132, 142, 156, 0.14);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --font: 'Inter', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 70% 45% at 15% -5%, rgba(240, 185, 11, 0.09), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 90% 10%, rgba(240, 185, 11, 0.05), transparent 55%),
+      radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 24px 24px;
+    background-attachment: fixed;
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { color: var(--gold-hover); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+  ::-webkit-scrollbar-thumb:hover { background: #363F4D; }
+
+  /* Topbar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(11, 14, 17, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+  }
+  .topbar-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  .brand-name {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .brand-name span { color: var(--gold); }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .nav-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--text-sec);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .nav-tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+  .nav-tab.active {
+    background: var(--elevated);
+    color: var(--gold);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px rgba(240, 185, 11, 0.25);
+  }
+  .nav-tab svg { width: 15px; height: 15px; }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 11px;
+    border-radius: 99px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-sec);
+  }
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+  }
+  .status-dot.busy {
+    background: var(--gold);
+    box-shadow: 0 0 8px var(--gold);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 16px;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+
+  .btn-gold {
+    background: var(--gold);
+    color: #0B0E11;
+    font-weight: 700;
+  }
+  .btn-gold:hover { background: var(--gold-hover); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(240, 185, 11, 0.25); }
+  .btn-pill { border-radius: 99px; padding: 9px 20px; }
+
+  .btn-secondary {
+    background: var(--elevated);
+    color: var(--text);
+    border-color: var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--gold-border); background: var(--elevated-2); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-sec);
+    border-color: transparent;
+  }
+  .btn-ghost:hover { background: rgba(255, 255, 255, 0.05); color: var(--text); }
+
+  .btn-danger {
+    background: rgba(246, 70, 93, 0.12);
+    color: var(--critical);
+    border-color: rgba(246, 70, 93, 0.3);
+  }
+  .btn-danger:hover { background: rgba(246, 70, 93, 0.22); }
+
+  .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 7px; }
+  .btn-icon { padding: 7px; border-radius: 8px; }
+
+  /* Main Container */
+  .container {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 28px 24px 64px;
+  }
+
+  .view { display: none; animation: fadeIn 0.2s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .card-hover:hover {
+    border-color: var(--gold-border);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+
+  /* Form Controls */
+  .field { margin-bottom: 16px; }
+  .field-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-sec);
+    margin-bottom: 6px;
+  }
+  .input, .select, .textarea {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .input:focus, .select:focus, .textarea:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(240, 185, 11, 0.12);
+  }
+  .input::placeholder, .textarea::placeholder { color: var(--text-muted); }
+  .textarea {
+    min-height: 92px;
+    font-family: var(--mono);
+    font-size: 12.5px;
+    resize: vertical;
+  }
+  .select { cursor: pointer; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .grid-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+  @media (max-width: 768px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .topbar-inner { flex-wrap: wrap; height: auto; padding: 12px 16px; }
+    .nav-tabs { order: 3; width: 100%; overflow-x: auto; }
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+  .badge-active { background: var(--green-bg); color: var(--green); border: 1px solid rgba(14, 203, 129, 0.28); }
+  .badge-inactive { background: var(--info-bg); color: var(--info); border: 1px solid rgba(132, 142, 156, 0.28); }
+  .badge-gold { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(240, 185, 11, 0.3); }
+  .badge-running { background: var(--gold-dim); color: var(--gold); border: 1px solid rgba(240, 185, 11, 0.3); }
+  .badge-done { background: var(--green-bg); color: var(--green); border: 1px solid rgba(14, 203, 129, 0.28); }
+  .badge-failed { background: var(--critical-bg); color: var(--critical); border: 1px solid rgba(246, 70, 93, 0.3); }
+
+  .sev {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+  .sev-CRITICAL { background: var(--critical-bg); color: var(--critical); border: 1px solid rgba(246, 70, 93, 0.35); }
+  .sev-HIGH { background: var(--high-bg); color: var(--high); border: 1px solid rgba(255, 107, 53, 0.35); }
+  .sev-MEDIUM { background: var(--medium-bg); color: var(--medium); border: 1px solid rgba(240, 185, 11, 0.35); }
+  .sev-LOW { background: var(--low-bg); color: var(--low); border: 1px solid rgba(14, 203, 129, 0.35); }
+  .sev-INFO { background: var(--info-bg); color: var(--info); border: 1px solid rgba(132, 142, 156, 0.35); }
+
+  /* Stepper */
+  .wizard-wrap { max-width: 820px; margin: 0 auto; }
+  .stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    border-radius: 99px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: default;
+    transition: all 0.16s ease;
+  }
+  .step-item.clickable { cursor: pointer; }
+  .step-item.active {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+    color: var(--gold);
+  }
+  .step-item.done {
+    border-color: rgba(14, 203, 129, 0.4);
+    background: var(--green-bg);
+    color: var(--green);
+  }
+  .step-num {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--elevated);
+    color: inherit;
+  }
+  .step-item.active .step-num { background: var(--gold); color: #0B0E11; }
+  .step-item.done .step-num { background: var(--green); color: #0B0E11; }
+  .step-line {
+    width: 64px;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+  }
+  .step-line.done { background: var(--gold); }
+
+  /* Dropzone */
+  .dropzone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.015);
+    transition: all 0.18s ease;
+  }
+  .dropzone:hover, .dropzone.dragover {
+    border-color: var(--gold);
+    background: rgba(240, 185, 11, 0.05);
+  }
+  .dropzone-icon {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 12px;
+    border-radius: 12px;
+    background: var(--gold-dim);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dropzone-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .dropzone-sub { font-size: 12.5px; color: var(--text-sec); }
+
+  .scan-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    background: var(--elevated);
+    border: 1px solid rgba(240, 185, 11, 0.35);
+    margin-top: 12px;
+  }
+  .scan-meta { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 6px; font-size: 12.5px; color: var(--text-sec); }
+  .scan-meta span { display: inline-flex; align-items: center; gap: 5px; }
+  .scan-meta b { color: var(--text); font-weight: 600; }
+
+  /* Evidence Builder Widget */
+  .ev-widget {
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+  }
+  .ev-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .ev-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-sec);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: inherit;
+  }
+  .ev-tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.04); }
+  .ev-tab.active {
+    background: var(--elevated-2);
+    color: var(--gold);
+    font-weight: 600;
+    box-shadow: inset 0 0 0 1px rgba(240, 185, 11, 0.28);
+  }
+  .ev-tab svg { width: 14px; height: 14px; }
+  .ev-attached {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+  }
+  .ev-attached-hdr {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-sec);
+    margin-bottom: 8px;
+  }
+  .ev-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ev-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 8px 5px 11px;
+    border-radius: 99px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .ev-chip:hover { border-color: var(--gold-border); }
+  .ev-chip.active {
+    border-color: var(--gold-border);
+    background: var(--gold-dim);
+  }
+  .ev-chip-title {
+    font-weight: 600;
+    color: var(--text);
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .ev-chip-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gold);
+    background: var(--gold-dim);
+    padding: 1px 7px;
+    border-radius: 99px;
+  }
+  .ev-chip-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    background: transparent;
+    border: none;
+    color: var(--text-sec);
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    font-family: inherit;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+  .ev-chip-btn:hover { color: var(--gold); background: rgba(240, 185, 11, 0.1); }
+  .ev-chip-btn.del:hover { color: var(--critical); background: var(--critical-bg); }
+  .ev-chip-btn svg { width: 12px; height: 12px; }
+
+  /* Toggle Switch */
+  .switch-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--elevated);
+    border: 1px solid var(--border);
+  }
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #2B323D;
+    border-radius: 99px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .slider:before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.2s;
+  }
+  .switch input:checked + .slider { background: var(--gold); }
+  .switch input:checked + .slider:before { transform: translateX(20px); background: #0B0E11; }
+
+  /* Template Choice Cards */
+  .tpl-choice {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    position: relative;
+  }
+  .tpl-choice:hover { border-color: var(--gold-border); }
+  .tpl-choice.selected {
+    border-color: var(--gold);
+    background: rgba(240, 185, 11, 0.06);
+    box-shadow: inset 0 0 0 1px rgba(240, 185, 11, 0.25);
+  }
+
+  /* Page Header & Toolbar */
+  .page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 22px;
+  }
+  .page-title-wrap { display: flex; align-items: center; gap: 14px; }
+  .icon-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: var(--gold-dim);
+    border: 1px solid rgba(240, 185, 11, 0.25);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .page-title { margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .page-sub { margin: 2px 0 0; font-size: 13px; color: var(--text-sec); }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .toolbar-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: 1; }
+  .search-box {
+    position: relative;
+    min-width: 240px;
+    flex: 1;
+    max-width: 360px;
+  }
+  .search-box svg {
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .search-box .input { padding-left: 34px; background: var(--surface); }
+
+  .seg-toggle {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .seg-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--text-sec);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-family: inherit;
+  }
+  .seg-btn.active { background: var(--elevated); color: var(--gold); }
+
+  /* Dashed Add Card */
+  .add-card {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.01);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 176px;
+    padding: 20px;
+    cursor: pointer;
+    color: var(--text-sec);
+    transition: all 0.18s ease;
+    text-align: center;
+  }
+  .add-card:hover {
+    border-color: var(--gold);
+    background: rgba(240, 185, 11, 0.04);
+    color: var(--gold);
+  }
+  .add-card-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--elevated);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    color: var(--gold);
+  }
+
+  /* Org Card */
+  .org-card { cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; min-height: 176px; }
+  .org-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .org-avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .org-name { font-size: 15.5px; font-weight: 700; color: var(--text); margin: 12px 0 2px; }
+  .org-sub { font-size: 12.5px; color: var(--text-sec); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .org-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 12.5px;
+    color: var(--text-sec);
+  }
+
+  /* Folder Report Card */
+  .folder-card {
+    cursor: pointer;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 178px;
+  }
+  .folder-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .folder-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(240, 185, 11, 0.22), rgba(240, 185, 11, 0.06));
+    border: 1px solid rgba(240, 185, 11, 0.35);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .folder-title {
+    font-size: 15px;
+    font-weight: 700;
+    margin: 12px 0 3px;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .folder-url { font-size: 12px; color: var(--text-sec); font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .folder-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 11px;
+    border-top: 1px solid var(--border-soft);
+    font-size: 12px;
+    color: var(--text-sec);
+  }
+
+  /* Tables */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow-x: auto;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.02);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-soft);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr.clickable { cursor: pointer; transition: background 0.12s ease; }
+  tbody tr.clickable:hover { background: rgba(255, 255, 255, 0.025); }
+
+  /* Breadcrumb & Org Hero */
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-sec);
+    margin-bottom: 18px;
+  }
+  .breadcrumb a { color: var(--text-sec); cursor: pointer; }
+  .breadcrumb a:hover { color: var(--gold); }
+  .breadcrumb .cur { color: var(--text); font-weight: 600; }
+
+  .org-hero {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    background: linear-gradient(135deg, var(--surface) 0%, #181D24 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .org-hero-left { display: flex; align-items: flex-start; gap: 18px; }
+  .org-hero-avatar {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    background: var(--gold-dim);
+    border: 1px solid rgba(240, 185, 11, 0.35);
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .org-hero-edit {
+    position: absolute;
+    right: -6px;
+    bottom: -6px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .org-hero-edit:hover { border-color: var(--gold); color: var(--gold); }
+  .org-meta-row { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 13px; color: var(--text-sec); }
+  .org-meta-row span { display: inline-flex; align-items: center; gap: 6px; }
+
+  .subtabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .subtab {
+    padding: 10px 16px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-sec);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .subtab:hover { color: var(--text); }
+  .subtab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+  /* Progress View */
+  .progress-card { text-align: center; padding: 40px 28px; }
+  .spinner-ring {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    border: 3px solid var(--border);
+    border-top-color: var(--gold);
+    margin: 0 auto 18px;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .log-box {
+    margin-top: 18px;
+    text-align: left;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    max-height: 180px;
+    overflow-y: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-sec);
+  }
+
+  /* Drawer / Modal */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(5, 7, 9, 0.75);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .overlay.open { display: flex; }
+
+  .modal {
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 24px;
+    animation: fadeIn 0.18s ease;
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .modal-title { margin: 0; font-size: 18px; font-weight: 700; }
+
+  /* Report Detail Slide-over Drawer */
+  .drawer-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(5, 7, 9, 0.72);
+    backdrop-filter: blur(5px);
+    display: none;
+    justify-content: flex-end;
+  }
+  .drawer-overlay.open { display: flex; }
+  .drawer {
+    width: 100%;
+    max-width: 980px;
+    height: 100%;
+    background: var(--bg);
+    border-left: 1px solid var(--border);
+    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    animation: slideIn 0.2s ease;
+  }
+  @keyframes slideIn {
+    from { transform: translateX(28px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+  .drawer-head {
+    padding: 20px 24px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 22px 24px 40px;
+  }
+
+  /* Findings Accordion */
+  .finding-row { cursor: pointer; }
+  .finding-detail { background: #101419; }
+  .finding-detail-box {
+    padding: 16px 18px;
+    border-left: 3px solid var(--gold);
+    background: var(--surface);
+    border-radius: 0 8px 8px 0;
+  }
+  .finding-sec-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin: 12px 0 5px;
+  }
+  .finding-sec-title:first-child { margin-top: 0; }
+  .finding-text { font-size: 13.5px; color: var(--text); white-space: pre-wrap; line-height: 1.65; }
+  .endpoint-list {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-sec);
+  }
+
+  /* Icon Picker */
+  .icon-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  .icon-opt {
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-sec);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .icon-opt:hover { border-color: var(--gold-border); color: var(--text); }
+  .icon-opt.selected { border-color: var(--gold); background: var(--gold-dim); color: var(--gold); }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 52px 20px;
+    color: var(--text-sec);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+  }
+  .empty-state-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 12px;
+    border-radius: 12px;
+    background: var(--elevated);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Toast */
+  .toast-wrap {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .toast {
+    pointer-events: auto;
+    min-width: 260px;
+    max-width: 380px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text);
+    animation: fadeIn 0.18s ease;
+  }
+  .toast.ok { border-color: rgba(14, 203, 129, 0.45); }
+  .toast.err { border-color: rgba(246, 70, 93, 0.5); }
+  .toast.info { border-color: rgba(240, 185, 11, 0.45); }
+
+  .mono { font-family: var(--mono); }
+  .muted { color: var(--text-sec); }
+  .text-gold { color: var(--gold); }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .flex-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mt-1 { margin-top: 6px; }
+  .mt-2 { margin-top: 12px; }
+  .mt-3 { margin-top: 18px; }
+  .mb-2 { margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand" onclick="navigate('create')">
+      <!-- Custom geometric diamond-grid gold SVG logo -->
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="#14181D" stroke="#F0B90B" stroke-opacity="0.45" stroke-width="1.2"/>
+        <path d="M16 5L21 10L16 15L11 10L16 5Z" fill="#F0B90B"/>
+        <path d="M22 11L27 16L22 21L17 16L22 11Z" fill="#FCD535" fill-opacity="0.85"/>
+        <path d="M10 11L15 16L10 21L5 16L10 11Z" fill="#F0B90B" fill-opacity="0.65"/>
+        <path d="M16 17L21 22L16 27L11 22L16 17Z" fill="#F0B90B" fill-opacity="0.9"/>
+      </svg>
+      <div class="brand-name">Report <span>Studio</span></div>
+    </div>
+
+    <nav class="nav-tabs" id="mainNav">
+      <button class="nav-tab active" data-view="create" onclick="navigate('create')">
+        <i data-lucide="sparkles"></i><span>Home</span>
+      </button>
+      <button class="nav-tab" data-view="orgs" onclick="navigate('orgs')">
+        <i data-lucide="building-2"></i><span>Organizations</span>
+      </button>
+      <button class="nav-tab" data-view="reports" onclick="navigate('reports')">
+        <i data-lucide="file-text"></i><span>Reports</span>
+      </button>
+      <button class="nav-tab" data-view="templates" onclick="navigate('templates')">
+        <i data-lucide="layout-template"></i><span>Templates</span>
+      </button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="status-pill" id="globalStatus">
+        <span class="status-dot" id="globalStatusDot"></span>
+        <span id="globalStatusText">Ready</span>
+      </div>
+      <button class="btn btn-gold btn-pill btn-sm" onclick="startNewReport()">
+        <i data-lucide="plus"></i><span>New Report</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- VIEW 1: CREATE REPORT (2-STEP WIZARD + LIVE PROGRESS) -->
+  <section id="view-create" class="view active">
+    <div class="wizard-wrap">
+      <div class="page-head" style="justify-content:center; text-align:center; margin-bottom:20px;">
+        <div>
+          <h1 class="page-title">Create Vulnerability Assessment Report</h1>
+          <p class="page-sub">แปลงไฟล์ผลสแกน CxDAST / DAST JSON เป็นรายงาน VA ภาษาไทย (.docx + .pdf)</p>
+        </div>
+      </div>
+
+      <!-- Stepper -->
+      <div class="stepper" id="wizardStepper">
+        <div class="step-item active" id="stepInd1" onclick="goWizardStep(1)">
+          <span class="step-num">1</span>
+          <span>Upload</span>
+        </div>
+        <div class="step-line" id="stepLine"></div>
+        <div class="step-item" id="stepInd2">
+          <span class="step-num">2</span>
+          <span>Organization</span>
+        </div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="wizardStep1" class="card">
+        <div class="field">
+          <div class="field-label">
+            <span>Scan Result File (<code>scan.json</code>) *</span>
+            <span class="muted" style="font-weight:400;">รองรับ CxDAST / DAST JSON</span>
+          </div>
+          <div class="dropzone" id="scanDrop">
+            <div class="dropzone-icon"><i data-lucide="upload-cloud"></i></div>
+            <div class="dropzone-title">Drag &amp; drop <code>scan.json</code> here, or click to browse</div>
+            <div class="dropzone-sub">ระบบจะวิเคราะห์ข้อมูล Environment, URL และจำนวนช่องโหว่อัตโนมัติ</div>
+            <input type="file" id="scanFileInput" accept=".json,application/json" hidden>
+          </div>
+          <div id="scanPreview" class="scan-preview" style="display:none;"></div>
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>Report Title</span>
+            <span class="muted" style="font-weight:400;">เว้นว่างเพื่อใช้ชื่อจากไฟล์สแกนอัตโนมัติ</span>
+          </div>
+          <input type="text" id="wizTitle" class="input" placeholder="e.g. Core Banking Portal — Q4 VA Report">
+        </div>
+
+        <div class="field">
+          <div class="field-label">
+            <span>Evidence JSON (<code>evidence.json</code>, Optional)</span>
+            <div class="flex-row">
+              <span id="evidenceValidBadge" class="badge badge-inactive" style="display:none;"></span>
+              <button type="button" id="btnAutoProbe" class="btn btn-secondary btn-sm" style="border-color: rgba(240,185,11,0.45); color: var(--gold);" onclick="autoProbeEvidence()">
+                <i data-lucide="radar"></i><span>Auto-Fetch Evidence (HTTP)</span>
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('evFileInput').click()">
+                <i data-lucide="file-up"></i><span>Upload evidence.json</span>
+              </button>
+              <button type="button" id="btnDownloadEvidence" class="btn btn-secondary btn-sm" onclick="downloadEvidenceJson()">
+                <i data-lucide="download"></i><span>Download evidence.json</span>
+              </button>
+              <input type="file" id="evFileInput" accept=".json,application/json" hidden>
+            </div>
+          </div>
+
+          <div class="ev-widget">
+            <div class="ev-tabs">
+              <button type="button" class="ev-tab active" data-evtab="visual" onclick="switchEvidenceTab('visual')">
+                <i data-lucide="sparkles"></i><span>Visual Builder</span>
+              </button>
+              <button type="button" class="ev-tab" data-evtab="raw" onclick="switchEvidenceTab('raw')">
+                <i data-lucide="code-2"></i><span>Raw JSON</span>
+              </button>
+            </div>
+
+            <div id="evTabVisual">
+              <div class="field" style="margin-bottom:12px;">
+                <div class="field-label">
+                  <span>Finding</span>
+                  <span id="evFindingSavedBadge" class="badge badge-active" style="display:none;">
+                    <i data-lucide="check" style="width:11px;height:11px;"></i><span>Saved</span>
+                  </span>
+                </div>
+                <select id="evFindingSelect" class="select" onchange="onEvFindingSelectChange()">
+                  <option value="__custom__">Custom Finding...</option>
+                </select>
+                <input type="text" id="evCustomFinding" class="input" placeholder="Enter finding title (e.g. Outdated JavaScript Library)" style="margin-top:8px; display:none;" oninput="onEvCustomFindingInput()">
+              </div>
+
+              <div class="field" style="margin-bottom:12px;">
+                <div class="field-label">
+                  <span>Note <span class="muted" style="font-weight:400;">(Optional)</span></span>
+                </div>
+                <input type="text" id="evNote" class="input" placeholder="เช่น พบ Bootstrap v3.3.7 ใน /EWT_ADMIN/js/bootstrap.js">
+              </div>
+
+              <div class="field" style="margin-bottom:12px;">
+                <div class="field-label">
+                  <span>Request / Response Lines</span>
+                  <span class="muted" style="font-weight:400;" id="evLineCountHint">0 lines</span>
+                </div>
+                <textarea id="evLines" class="textarea" style="min-height:132px;" placeholder="Paste HTTP Request Headers / Response Body from Checkmarx UI&#10;GET https://example.com/EWT_ADMIN/js/bootstrap.js HTTP/1.1&#10;* Bootstrap v3.3.7" oninput="updateEvLineCountHint()"></textarea>
+              </div>
+
+              <div class="field" style="margin-bottom:0;">
+                <div class="field-label">
+                  <span>Highlight Keywords <span class="muted" style="font-weight:400;">(comma-separated, highlighted in <span style="color:#FFE84D;font-weight:600;">#FFE84D</span>)</span></span>
+                </div>
+                <div class="flex-row" style="gap:10px; align-items:stretch;">
+                  <input type="text" id="evHighlight" class="input" placeholder="e.g. Bootstrap v3.3.7, X-Powered-By" style="flex:1;">
+                  <button type="button" class="btn btn-gold" style="flex-shrink:0;" onclick="saveVisualEvidence()">
+                    <i data-lucide="plus-circle"></i><span>Save Evidence</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div id="evTabRaw" style="display:none;">
+              <textarea id="wizEvidence" class="textarea" style="min-height:180px;" placeholder='{"SQL Injection": {"note":"...","lines":["..."],"highlight":["..."]}}'></textarea>
+            </div>
+
+            <div id="evAttachedWrap" class="ev-attached" style="display:none;">
+              <div class="ev-attached-hdr">
+                <span>Attached Evidence (<span id="evAttachedCount">0</span>)</span>
+                <span class="muted" style="font-weight:400;">Click a chip to edit in Visual Builder</span>
+              </div>
+              <div id="evAttachedChips" class="ev-chips"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="switch-row mb-2">
+          <div>
+            <div style="font-weight:600; font-size:13.5px;">Auto-Fetch HTTP Evidence</div>
+            <div style="font-size:12px; color:var(--text-muted);">ยิง HTTP GET ไปยัง URL เป้าหมายเพื่อเก็บ Request/Response Headers อัตโนมัติหากไม่ได้แนบ evidence.json</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="wizAutoProbe" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-row mb-2">
+          <div>
+            <div style="font-weight:600; font-size:13.5px;">Use Local LLM (<code>qwen3.5:9b</code>)</div>
+            <div class="muted" style="font-size:12px;">ใช้โมเดลภาษาท้องถิ่นช่วยเรียบเรียงคำอธิบาย ผลกระทบ และแนวทางแก้ไขเป็นภาษาไทย</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="wizLlm" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="flex-between mt-3">
+          <button type="button" class="btn btn-ghost" onclick="resetWizard()">
+            <i data-lucide="rotate-ccw"></i><span>Reset</span>
+          </button>
+          <button type="button" id="btnStep1Next" class="btn btn-gold btn-pill" disabled onclick="goWizardStep(2)">
+            <span>Next</span><i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="wizardStep2" class="card" style="display:none;">
+        <div class="field">
+          <div class="field-label">
+            <span>Select Organization</span>
+            <button type="button" class="btn btn-ghost btn-sm text-gold" onclick="openOrgModal(null, true)">
+              <i data-lucide="plus-circle"></i><span>+ Add New Organization</span>
+            </button>
+          </div>
+          <select id="wizOrgSelect" class="select" onchange="onWizOrgSelectChange(this)"></select>
+        </div>
+
+        <div class="field">
+          <div class="field-label"><span>Select Report Template</span></div>
+          <div class="grid-2" id="wizTemplateCards">
+            <div class="tpl-choice selected" data-style="ncsa" onclick="selectWizardTemplate('ncsa')">
+              <div class="flex-between">
+                <strong style="font-size:14.5px;">NCSA (สกมช.)</strong>
+                <span class="badge badge-gold">Default</span>
+              </div>
+              <p class="muted mt-1" style="font-size:12.5px; margin-bottom:0;">
+                โครงสร้างมาตรฐานสำนักงานคณะกรรมการการรักษาความมั่นคงปลอดภัยไซเบอร์แห่งชาติ (Thai Formal VA Report)
+              </p>
+            </div>
+            <div class="tpl-choice" data-style="aeon" onclick="selectWizardTemplate('aeon')">
+              <div class="flex-between">
+                <strong style="font-size:14.5px;">AEON (TLP:AMBER)</strong>
+                <span class="badge badge-inactive">Enterprise</span>
+              </div>
+              <p class="muted mt-1" style="font-size:12.5px; margin-bottom:0;">
+                รูปแบบรายงานองค์กรระดับ TLP:AMBER พร้อมบทสรุปผู้บริหาร ตารางช่องโหว่ และภาคผนวกหลักฐาน
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex-between mt-3">
+          <button type="button" class="btn btn-secondary" onclick="goWizardStep(1)">
+            <i data-lucide="arrow-left"></i><span>Back</span>
+          </button>
+          <button type="button" id="btnGenerate" class="btn btn-gold btn-pill" onclick="submitGenerateReport()">
+            <span>Generate Report</span><i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Progress View -->
+      <div id="wizardProgress" class="card progress-card" style="display:none;">
+        <div class="spinner-ring"></div>
+        <h2 style="margin:0 0 6px; font-size:19px;">Generating VA Report...</h2>
+        <p class="muted" id="progressSubtitle" style="margin:0 0 14px;">กำลังประมวลผลไฟล์สแกนและสร้างเอกสาร (.docx / .pdf)</p>
+        <div class="flex-row" style="justify-content:center; margin-bottom:14px;">
+          <span class="badge badge-gold mono" id="progressJobId">job-...</span>
+          <span class="badge badge-inactive" id="progressElapsed">0s elapsed</span>
+        </div>
+        <div class="log-box" id="progressLog">Waiting for pipeline updates...</div>
+      </div>
+
+      <!-- Error View -->
+      <div id="wizardError" class="card" style="display:none; border-color: rgba(246,70,93,0.45);">
+        <div class="flex-row" style="color:var(--critical); margin-bottom:10px;">
+          <i data-lucide="alert-triangle"></i>
+          <h3 style="margin:0; font-size:17px;">Report Generation Failed</h3>
+        </div>
+        <p id="wizardErrorText" class="mono" style="font-size:13px; color:var(--text); background:var(--bg); padding:12px; border-radius:8px; border:1px solid var(--border);"></p>
+        <div class="flex-row mt-2">
+          <button class="btn btn-secondary" onclick="backToWizardFromError()">
+            <i data-lucide="arrow-left"></i><span>Back to Wizard</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: ORGANIZATIONS DIRECTORY -->
+  <section id="view-orgs" class="view">
+    <div class="page-head">
+      <div class="page-title-wrap">
+        <div class="icon-badge"><i data-lucide="building-2"></i></div>
+        <div>
+          <h1 class="page-title">Organization</h1>
+          <p class="page-sub">Manage your organizations and VA report history.</p>
+        </div>
+      </div>
+      <button class="btn btn-gold btn-pill" onclick="openOrgModal()">
+        <i data-lucide="plus"></i><span>Add Organization</span>
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <i data-lucide="search"></i>
+          <input type="text" id="orgSearch" class="input" placeholder="Search organization..." oninput="renderOrgsView()">
+        </div>
+        <select id="orgStatusFilter" class="select" style="width:auto; min-width:170px;" onchange="renderOrgsView()">
+          <option value="all">All Organizations</option>
+          <option value="Active">Active</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+      </div>
+      <div class="seg-toggle">
+        <button class="seg-btn active" id="orgViewGridBtn" onclick="setOrgViewMode('grid')">
+          <i data-lucide="layout-grid"></i><span>Grid</span>
+        </button>
+        <button class="seg-btn" id="orgViewListBtn" onclick="setOrgViewMode('list')">
+          <i data-lucide="list"></i><span>List</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="orgsContainer"></div>
+  </section>
+
+  <!-- VIEW 3: ORGANIZATION PROFILE & REPORTS HISTORY -->
+  <section id="view-org-profile" class="view">
+    <div class="breadcrumb" id="orgBreadcrumb">
+      <a onclick="navigate('create')">Home</a>
+      <i data-lucide="chevron-right" style="width:14px;height:14px;"></i>
+      <a onclick="navigate('orgs')">Organizations</a>
+      <i data-lucide="chevron-right" style="width:14px;height:14px;"></i>
+      <span class="cur" id="orgBreadName">Organization</span>
+    </div>
+
+    <div id="orgHeroContainer"></div>
+
+    <div class="subtabs">
+      <button class="subtab active" id="orgTabReports" onclick="switchOrgTab('reports')">Reports</button>
+      <button class="subtab" id="orgTabDetails" onclick="switchOrgTab('details')">Organization Details</button>
+    </div>
+
+    <div id="orgReportsPane">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input type="text" id="orgReportSearch" class="input" placeholder="Search reports..." oninput="renderOrgReports()">
+          </div>
+          <select id="orgReportFilter" class="select" style="width:auto; min-width:165px;" onchange="renderOrgReports()">
+            <option value="all">All Systems / Dates</option>
+            <option value="ncsa">Template: NCSA</option>
+            <option value="aeon">Template: AEON</option>
+            <option value="done">Status: Done</option>
+            <option value="running">Status: Running</option>
+            <option value="failed">Status: Failed</option>
+          </select>
+        </div>
+        <div class="flex-row">
+          <div class="seg-toggle">
+            <button class="seg-btn active" id="orgRepGridBtn" onclick="setOrgRepViewMode('grid')">
+              <i data-lucide="folder"></i><span>Grid</span>
+            </button>
+            <button class="seg-btn" id="orgRepListBtn" onclick="setOrgRepViewMode('list')">
+              <i data-lucide="list"></i><span>List</span>
+            </button>
+          </div>
+          <button class="btn btn-gold btn-sm" id="btnNewRepForOrg" onclick="newReportForCurrentOrg()">
+            <i data-lucide="plus"></i><span>New Report for Org</span>
+          </button>
+        </div>
+      </div>
+      <div id="orgReportsContainer"></div>
+    </div>
+
+    <div id="orgDetailsPane" style="display:none;"></div>
+  </section>
+
+  <!-- VIEW 4: ALL REPORTS -->
+  <section id="view-reports" class="view">
+    <div class="page-head">
+      <div class="page-title-wrap">
+        <div class="icon-badge"><i data-lucide="file-text"></i></div>
+        <div>
+          <h1 class="page-title">All Reports</h1>
+          <p class="page-sub">Browse, download, and inspect all generated Vulnerability Assessment reports.</p>
+        </div>
+      </div>
+      <button class="btn btn-gold btn-pill" onclick="startNewReport()">
+        <i data-lucide="plus"></i><span>New Report</span>
+      </button>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <div class="search-box">
+          <i data-lucide="search"></i>
+          <input type="text" id="allRepSearch" class="input" placeholder="Search title, URL, organization..." oninput="renderAllReports()">
+        </div>
+        <select id="allRepOrgFilter" class="select" style="width:auto; min-width:160px;" onchange="renderAllReports()">
+          <option value="all">All Organizations</option>
+        </select>
+        <select id="allRepTplFilter" class="select" style="width:auto; min-width:140px;" onchange="renderAllReports()">
+          <option value="all">All Templates</option>
+          <option value="ncsa">NCSA (สกมช.)</option>
+          <option value="aeon">AEON (TLP:AMBER)</option>
+        </select>
+        <select id="allRepStatusFilter" class="select" style="width:auto; min-width:130px;" onchange="renderAllReports()">
+          <option value="all">All Status</option>
+          <option value="done">Done</option>
+          <option value="running">Running</option>
+          <option value="failed">Failed</option>
+        </select>
+      </div>
+      <div class="seg-toggle">
+        <button class="seg-btn active" id="allRepListBtn" onclick="setAllRepViewMode('list')">
+          <i data-lucide="list"></i><span>Table</span>
+        </button>
+        <button class="seg-btn" id="allRepGridBtn" onclick="setAllRepViewMode('grid')">
+          <i data-lucide="folder"></i><span>Folders</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="allReportsContainer"></div>
+  </section>
+
+  <!-- VIEW 5: TEMPLATES -->
+  <section id="view-templates" class="view">
+    <div class="page-head">
+      <div class="page-title-wrap">
+        <div class="icon-badge"><i data-lucide="layout-template"></i></div>
+        <div>
+          <h1 class="page-title">Report Templates</h1>
+          <p class="page-sub">Choose an enterprise-grade VA report template tailored to regulatory and corporate standards.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card card-hover" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="flex-between mb-2">
+            <div class="flex-row">
+              <div class="icon-badge" style="width:38px;height:38px;"><i data-lucide="shield-check"></i></div>
+              <div>
+                <h2 style="margin:0; font-size:17px;">NCSA (สกมช.)</h2>
+                <span class="muted" style="font-size:12px;">National Cyber Security Agency Standard</span>
+              </div>
+            </div>
+            <span class="badge badge-gold">Default</span>
+          </div>
+          <p class="muted" style="font-size:13.5px; line-height:1.65;">
+            เทมเพลตรายงานการประเมินช่องโหว่ตามแนวทางของสำนักงานคณะกรรมการการรักษาความมั่นคงปลอดภัยไซเบอร์แห่งชาติ (สกมช.) เหมาะสำหรับหน่วยงานภาครัฐ โครงสร้างพื้นฐานสำคัญทางสารสนเทศ (CII) และองค์กรในประเทศไทย
+          </p>
+          <div class="card" style="background:var(--bg); padding:14px; margin-top:12px;">
+            <div style="font-size:12px; font-weight:700; color:var(--gold); margin-bottom:8px;">INCLUDED SECTIONS</div>
+            <ul style="margin:0; padding-left:18px; font-size:12.5px; color:var(--text-sec); line-height:1.7;">
+              <li>หน้าปกและข้อมูลการยินยอมทดสอบ (Consent Date &amp; Scope)</li>
+              <li>บทสรุปผู้บริหาร (Executive Summary) และกราฟสรุประดับความเสี่ยง</li>
+              <li>ตารางสรุปช่องโหว่เรียงตามความรุนแรง (Critical → Info)</li>
+              <li>รายละเอียดเชิงเทคนิค ผลกระทบ และแนวทางแก้ไขภาษาไทย</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-3">
+          <button class="btn btn-gold btn-pill" style="width:100%;" onclick="useTemplate('ncsa')">
+            <i data-lucide="sparkles"></i><span>Use Template</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card card-hover" style="display:flex; flex-direction:column; justify-content:space-between;">
+        <div>
+          <div class="flex-between mb-2">
+            <div class="flex-row">
+              <div class="icon-badge" style="width:38px;height:38px;"><i data-lucide="lock"></i></div>
+              <div>
+                <h2 style="margin:0; font-size:17px;">AEON (TLP:AMBER)</h2>
+                <span class="muted" style="font-size:12px;">Enterprise Security Assessment Format</span>
+              </div>
+            </div>
+            <span class="badge badge-active">TLP:AMBER</span>
+          </div>
+          <p class="muted" style="font-size:13.5px; line-height:1.65;">
+            เทมเพลตรายงานระดับองค์กร (Enterprise Format) พร้อมการจำแนกชั้นความลับ TLP:AMBER รองรับการนำเสนอทั้งผู้บริหารและทีมพัฒนา พร้อมภาคผนวกหลักฐานการทดสอบและ CWE / CVE Mapping
+          </p>
+          <div class="card" style="background:var(--bg); padding:14px; margin-top:12px;">
+            <div style="font-size:12px; font-weight:700; color:var(--gold); margin-bottom:8px;">INCLUDED SECTIONS</div>
+            <ul style="margin:0; padding-left:18px; font-size:12.5px; color:var(--text-sec); line-height:1.7;">
+              <li>TLP:AMBER Classification Header &amp; Document Control</li>
+              <li>Target Environment, Scan Period &amp; Methodology Overview</li>
+              <li>Risk Matrix &amp; Severity Breakdown (CRITICAL / HIGH / MEDIUM / LOW)</li>
+              <li>Detailed Findings, Endpoints &amp; Evidence Highlighting</li>
+            </ul>
+          </div>
+        </div>
+        <div class="mt-3">
+          <button class="btn btn-gold btn-pill" style="width:100%;" onclick="useTemplate('aeon')">
+            <i data-lucide="sparkles"></i><span>Use Template</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ORGANIZATION CREATE/EDIT MODAL -->
+<div class="overlay" id="orgModalOverlay" onclick="if(event.target===this) closeOrgModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="modal-title" id="orgModalTitle">Add Organization</h2>
+      <button class="btn btn-ghost btn-icon" onclick="closeOrgModal()"><i data-lucide="x"></i></button>
+    </div>
+    <form id="orgForm" onsubmit="saveOrganization(event)">
+      <input type="hidden" id="orgFormId">
+      <div class="field">
+        <div class="field-label"><span>Organization Name *</span></div>
+        <input type="text" id="orgFormName" class="input" required placeholder="e.g. Siam Cyber Bank PCL">
+      </div>
+      <div class="field">
+        <div class="field-label"><span>Subtitle / Sector</span></div>
+        <input type="text" id="orgFormSubtitle" class="input" placeholder="e.g. Financial Services &amp; Digital Banking">
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <div class="field-label"><span>Contact Email</span></div>
+          <input type="email" id="orgFormEmail" class="input" placeholder="security@company.co.th">
+        </div>
+        <div class="field">
+          <div class="field-label"><span>Phone</span></div>
+          <input type="text" id="orgFormPhone" class="input" placeholder="+66 2-000-0000">
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <div class="field-label"><span>Location</span></div>
+          <input type="text" id="orgFormLocation" class="input" placeholder="Bangkok, Thailand">
+        </div>
+        <div class="field">
+          <div class="field-label"><span>Status</span></div>
+          <select id="orgFormStatus" class="select">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label"><span>Organization Icon</span></div>
+        <div class="icon-grid" id="orgIconPicker"></div>
+      </div>
+      <div class="flex-between mt-3">
+        <button type="button" class="btn btn-secondary" onclick="closeOrgModal()">Cancel</button>
+        <button type="submit" class="btn btn-gold btn-pill" id="orgFormSubmitBtn">Save Organization</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CONFIRMATION MODAL -->
+<div class="overlay" id="confirmOverlay" onclick="if(event.target===this) closeConfirmModal()">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-head">
+      <h2 class="modal-title" id="confirmTitle">Confirm Action</h2>
+      <button class="btn btn-ghost btn-icon" onclick="closeConfirmModal()"><i data-lucide="x"></i></button>
+    </div>
+    <p id="confirmMessage" class="muted" style="margin:0 0 20px; font-size:13.5px;"></p>
+    <div class="flex-between">
+      <button class="btn btn-secondary" onclick="closeConfirmModal()">Cancel</button>
+      <button class="btn btn-danger" id="confirmActionBtn">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- REPORT DETAIL DRAWER -->
+<div class="drawer-overlay" id="reportDrawerOverlay" onclick="if(event.target===this) closeReportDrawer()">
+  <div class="drawer" id="reportDrawer">
+    <div class="drawer-head">
+      <div style="min-width:0; flex:1;">
+        <div class="flex-row mb-2" style="gap:8px;">
+          <span id="drawerStatusBadge" class="badge badge-done">done</span>
+          <span id="drawerTplBadge" class="badge badge-gold">NCSA</span>
+          <span id="drawerOrgBadge" class="badge badge-inactive"></span>
+          <span id="drawerJobId" class="mono muted" style="font-size:12px;"></span>
+        </div>
+        <h2 id="drawerTitle" style="margin:0 0 4px; font-size:20px; font-weight:800;">Report Title</h2>
+        <div id="drawerUrl" class="mono muted" style="font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></div>
+      </div>
+      <div class="flex-row">
+        <button class="btn btn-danger btn-sm" id="drawerDeleteBtn" onclick="deleteCurrentDrawerReport()">
+          <i data-lucide="trash-2"></i><span>Delete</span>
+        </button>
+        <button class="btn btn-ghost btn-icon" onclick="closeReportDrawer()"><i data-lucide="x"></i></button>
+      </div>
+    </div>
+
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ============================================================
+// STATE & CONSTANTS
+// ============================================================
+const ORG_ICONS = [
+  'building-2', 'shield', 'globe', 'landmark', 'server', 'briefcase',
+  'cpu', 'lock', 'cloud', 'database', 'credit-card', 'layers'
+];
+
+const state = {
+  view: 'create',
+  orgs: [],
+  jobs: [],
+  orgViewMode: 'grid',
+  orgRepViewMode: 'grid',
+  allRepViewMode: 'list',
+  currentOrgId: null,
+  currentOrgTab: 'reports',
+  drawerJobId: null,
+  expandedFindings: new Set(),
+  findingSeverityFilter: 'ALL',
+  findingSearch: '',
+
+  // Wizard
+  wizStep: 1,
+  scanRaw: '',
+  scanParsed: null,
+  scanFileName: '',
+  scanMeta: { env: '', url: '', count: 0 },
+  wizStyle: 'ncsa',
+  wizOrgId: '',
+  selectedOrgIcon: 'building-2',
+  orgModalSelectAfterCreate: false,
+
+  // Polling
+  activeJobId: null,
+  pollTimer: null,
+  pollStartedAt: null
+};
+
+// ============================================================
+// UTILITIES
+// ============================================================
+function safeCreateIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    try { window.lucide.createIcons(); } catch (_) {}
+  }
+}
+
+function esc(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function toast(msg, type = 'info') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icon = type === 'ok' ? 'check-circle-2' : type === 'err' ? 'alert-circle' : 'info';
+  const color = type === 'ok' ? 'var(--green)' : type === 'err' ? 'var(--critical)' : 'var(--gold)';
+  el.innerHTML = `<i data-lucide="${icon}" style="width:17px;height:17px;color:${color};flex-shrink:0;"></i><span>${esc(msg)}</span>`;
+  wrap.appendChild(el);
+  safeCreateIcons();
+  setTimeout(() => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(6px)';
+    el.style.transition = 'all 0.2s ease';
+    setTimeout(() => el.remove(), 220);
+  }, 3400);
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  const ct = res.headers.get('content-type') || '';
+  const text = await res.text();
+  let data = null;
+  if (ct.includes('application/json') || text.startsWith('{') || text.startsWith('[')) {
+    try { data = JSON.parse(text); } catch (_) {}
+  }
+  if (!res.ok) {
+    const errMsg = (data && data.error) ? data.error : (text || `HTTP ${res.status}`);
+    throw new Error(errMsg);
+  }
+  return data !== null ? data : text;
+}
+
+function formatTemplateName(style) {
+  if (!style) return 'NCSA (สกมช.)';
+  return style.toLowerCase() === 'aeon' ? 'AEON (TLP:AMBER)' : 'NCSA (สกมช.)';
+}
+
+function sevOrder(s) {
+  const map = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3, INFO: 4 };
+  return map[(s || 'INFO').toUpperCase()] ?? 5;
+}
+
+function countSeverities(findings = []) {
+  const c = { CRITICAL: 0, HIGH: 0, MEDIUM: 0, LOW: 0, INFO: 0 };
+  for (const f of findings) {
+    const k = (f.severity || 'INFO').toUpperCase();
+    c[k] = (c[k] || 0) + 1;
+  }
+  return c;
+}
+
+function renderSevPills(findings = []) {
+  const c = countSeverities(findings);
+  const parts = [];
+  if (c.CRITICAL) parts.push(`<span class="sev sev-CRITICAL">${c.CRITICAL} CRIT</span>`);
+  if (c.HIGH) parts.push(`<span class="sev sev-HIGH">${c.HIGH} HIGH</span>`);
+  if (c.MEDIUM) parts.push(`<span class="sev sev-MEDIUM">${c.MEDIUM} MED</span>`);
+  if (c.LOW) parts.push(`<span class="sev sev-LOW">${c.LOW} LOW</span>`);
+  if (!parts.length) parts.push(`<span class="badge badge-inactive">${findings.length} findings</span>`);
+  return `<div class="flex-row" style="gap:5px;">${parts.join('')}</div>`;
+}
+
+function statusBadge(status) {
+  const s = (status || 'done').toLowerCase();
+  if (s === 'running') return `<span class="badge badge-running"><i data-lucide="loader-2" style="width:12px;height:12px;"></i>running</span>`;
+  if (s === 'failed') return `<span class="badge badge-failed"><i data-lucide="x-circle" style="width:12px;height:12px;"></i>failed</span>`;
+  return `<span class="badge badge-done"><i data-lucide="check-circle-2" style="width:12px;height:12px;"></i>done</span>`;
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function navigate(viewName, opts = {}) {
+  state.view = viewName;
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById(`view-${viewName}`);
+  if (target) target.classList.add('active');
+
+  // Update topbar active tab
+  const navMap = { 'create': 'create', 'orgs': 'orgs', 'org-profile': 'orgs', 'reports': 'reports', 'templates': 'templates' };
+  const activeTab = navMap[viewName] || 'create';
+  document.querySelectorAll('.nav-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.view === activeTab);
+  });
+
+  if (viewName === 'orgs') {
+    loadOrgs().then(renderOrgsView);
+  } else if (viewName === 'org-profile') {
+    if (opts.orgId) state.currentOrgId = opts.orgId;
+    Promise.all([loadOrgs(), loadJobs()]).then(renderOrgProfile);
+  } else if (viewName === 'reports') {
+    Promise.all([loadOrgs(), loadJobs()]).then(() => {
+      populateAllReportsOrgFilter();
+      renderAllReports();
+    });
+  } else if (viewName === 'create') {
+    loadOrgs().then(populateWizardOrgSelect);
+  }
+  safeCreateIcons();
+}
+
+function startNewReport(orgId = '') {
+  resetWizard();
+  if (orgId) state.wizOrgId = orgId;
+  navigate('create');
+}
+
+function useTemplate(style) {
+  state.wizStyle = style;
+  selectWizardTemplate(style);
+  navigate('create');
+  toast(`Selected template: ${formatTemplateName(style)}`, 'info');
+}
+
+// ============================================================
+// DATA LOADING
+// ============================================================
+async function loadOrgs() {
+  try {
+    const list = await api('/api/organizations');
+    state.orgs = Array.isArray(list) ? list : [];
+  } catch (e) {
+    state.orgs = state.orgs || [];
+  }
+  return state.orgs;
+}
+
+async function loadJobs() {
+  try {
+    const list = await api('/api/jobs');
+    state.jobs = Array.isArray(list) ? list : [];
+  } catch (e) {
+    state.jobs = state.jobs || [];
+  }
+  return state.jobs;
+}
+
+function updateGlobalStatus(busy, text) {
+  const dot = document.getElementById('globalStatusDot');
+  const label = document.getElementById('globalStatusText');
+  dot.classList.toggle('busy', !!busy);
+  label.textContent = text || (busy ? 'Generating...' : 'Ready');
+}
+
+// ============================================================
+// VIEW 1: CREATE REPORT WIZARD
+// ============================================================
+function initWizardEvents() {
+  const drop = document.getElementById('scanDrop');
+  const input = document.getElementById('scanFileInput');
+  drop.addEventListener('click', () => input.click());
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('dragover'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('dragover'));
+  drop.addEventListener('drop', e => {
+    e.preventDefault();
+    drop.classList.remove('dragover');
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handleScanFile(e.dataTransfer.files[0]);
+  });
+  input.addEventListener('change', () => {
+    if (input.files && input.files[0]) handleScanFile(input.files[0]);
+  });
+
+  const evInput = document.getElementById('evFileInput');
+  evInput.addEventListener('change', () => {
+    if (evInput.files && evInput.files[0]) {
+      const f = evInput.files[0];
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('wizEvidence').value = reader.result || '';
+        validateEvidenceField();
+        syncEvidenceFromRaw(true);
+        toast(`Loaded ${f.name}`, 'ok');
+      };
+      reader.readAsText(f);
+    }
+  });
+  document.getElementById('wizEvidence').addEventListener('input', () => {
+    validateEvidenceField();
+    syncEvidenceFromRaw(false);
+  });
+  document.getElementById('evAttachedChips').addEventListener('click', e => {
+    const btn = e.target.closest('[data-ev-action]');
+    const titleEl = e.target.closest('.ev-chip-title');
+    if (btn) {
+      const action = btn.dataset.evAction;
+      const title = btn.dataset.evTitle || '';
+      if (action === 'edit') editEvidenceChip(title);
+      else if (action === 'remove') removeEvidenceChip(title);
+    } else if (titleEl) {
+      editEvidenceChip(titleEl.dataset.evTitle || '');
+    }
+  });
+  populateEvFindingSelect(false);
+  renderEvidenceChips();
+}
+
+function switchEvidenceTab(tab) {
+  const isVisual = tab === 'visual';
+  document.getElementById('evTabVisual').style.display = isVisual ? 'block' : 'none';
+  document.getElementById('evTabRaw').style.display = isVisual ? 'none' : 'block';
+  document.querySelectorAll('.ev-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.evtab === tab);
+  });
+  if (isVisual) {
+    syncEvidenceFromRaw(false);
+  }
+  safeCreateIcons();
+}
+
+function parseEvidenceObject() {
+  const val = document.getElementById('wizEvidence').value.trim();
+  if (!val) return {};
+  try {
+    const parsed = JSON.parse(val);
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) return parsed;
+    return null;
+  } catch (_) {
+    return null;
+  }
+}
+
+function extractScanFindingTitles(parsed) {
+  if (!parsed || typeof parsed !== 'object') return [];
+  const list = [];
+  const seen = new Set();
+  const addItem = (title, sev = '') => {
+    const t = String(title || '').trim();
+    if (!t || seen.has(t)) return;
+    seen.add(t);
+    list.push({ title: t, sev: String(sev || '').toUpperCase() });
+  };
+
+  let arr = parsed.scanResults || parsed.findings || parsed.results || parsed.vulnerabilities || parsed.issues || parsed.alerts;
+  if (!Array.isArray(arr) && Array.isArray(parsed)) arr = parsed;
+
+  if (Array.isArray(arr)) {
+    for (const item of arr) {
+      if (!item || typeof item !== 'object') continue;
+      const title = item.title || item.name || item.queryName || item.alert || item.vulnerabilityName || '';
+      const sev = item.severity || (Array.isArray(item.results) && item.results[0] && item.results[0].severity) || '';
+      addItem(title, sev);
+    }
+  } else if (Array.isArray(parsed.queries)) {
+    for (const q of parsed.queries) {
+      if (!q || typeof q !== 'object') continue;
+      const title = q.name || q.queryName || q.title || '';
+      const sev = q.severity || (Array.isArray(q.results) && q.results[0] && q.results[0].severity) || '';
+      addItem(title, sev);
+    }
+  }
+  return list;
+}
+
+function getSelectedEvFindingTitle() {
+  const sel = document.getElementById('evFindingSelect');
+  if (!sel) return '';
+  if (sel.value === '__custom__') {
+    return document.getElementById('evCustomFinding').value.trim();
+  }
+  return sel.value;
+}
+
+function updateEvSavedBadge() {
+  const badge = document.getElementById('evFindingSavedBadge');
+  if (!badge) return;
+  const title = getSelectedEvFindingTitle();
+  const data = parseEvidenceObject();
+  const hasSaved = !!(title && data && Object.prototype.hasOwnProperty.call(data, title));
+  badge.style.display = hasSaved ? 'inline-flex' : 'none';
+}
+
+function updateEvLineCountHint() {
+  const el = document.getElementById('evLines');
+  const hint = document.getElementById('evLineCountHint');
+  if (!el || !hint) return;
+  const count = el.value.split(/\r?\n/).map(l => l.replace(/\r$/, '')).filter(l => l.trim().length > 0).length;
+  hint.textContent = `${count} ${count === 1 ? 'line' : 'lines'}`;
+}
+
+function populateEvFindingSelect(preserveValue = true) {
+  const sel = document.getElementById('evFindingSelect');
+  const customInput = document.getElementById('evCustomFinding');
+  if (!sel) return;
+
+  const prev = preserveValue ? sel.value : '';
+  const scanFindings = extractScanFindingTitles(state.scanParsed);
+  const evData = parseEvidenceObject() || {};
+  const scanTitles = new Set(scanFindings.map(f => f.title));
+
+  let html = '';
+  for (const f of scanFindings) {
+    const saved = Object.prototype.hasOwnProperty.call(evData, f.title);
+    const prefix = saved ? '✓ ' : '';
+    const sevTag = f.sev ? `[${f.sev}] ` : '';
+    html += `<option value="${esc(f.title)}">${esc(prefix + sevTag + f.title)}</option>`;
+  }
+  for (const key of Object.keys(evData)) {
+    if (!scanTitles.has(key)) {
+      html += `<option value="${esc(key)}">${esc('✓ ' + key)}</option>`;
+    }
+  }
+  html += `<option value="__custom__">Custom Finding...</option>`;
+  sel.innerHTML = html;
+
+  const options = Array.from(sel.options).map(o => o.value);
+  if (prev && options.includes(prev)) {
+    sel.value = prev;
+  } else if (scanFindings.length > 0) {
+    sel.value = scanFindings[0].title;
+  } else if (Object.keys(evData).length > 0) {
+    sel.value = Object.keys(evData)[0];
+  } else {
+    sel.value = '__custom__';
+  }
+
+  customInput.style.display = sel.value === '__custom__' ? 'block' : 'none';
+  updateEvSavedBadge();
+}
+
+function loadEvidenceIntoBuilder(title) {
+  const noteEl = document.getElementById('evNote');
+  const linesEl = document.getElementById('evLines');
+  const hlEl = document.getElementById('evHighlight');
+  const data = parseEvidenceObject();
+  const entry = (title && data && Object.prototype.hasOwnProperty.call(data, title)) ? data[title] : null;
+
+  if (entry && typeof entry === 'object') {
+    noteEl.value = entry.note || '';
+    linesEl.value = Array.isArray(entry.lines) ? entry.lines.join('\n') : '';
+    hlEl.value = Array.isArray(entry.highlight) ? entry.highlight.join(', ') : (entry.highlight || '');
+  } else {
+    noteEl.value = '';
+    linesEl.value = '';
+    hlEl.value = '';
+  }
+  updateEvLineCountHint();
+  updateEvSavedBadge();
+}
+
+function onEvFindingSelectChange() {
+  const sel = document.getElementById('evFindingSelect');
+  const customInput = document.getElementById('evCustomFinding');
+  const isCustom = sel.value === '__custom__';
+  customInput.style.display = isCustom ? 'block' : 'none';
+  if (isCustom) {
+    loadEvidenceIntoBuilder(customInput.value.trim());
+    customInput.focus();
+  } else {
+    loadEvidenceIntoBuilder(sel.value);
+  }
+  renderEvidenceChips();
+}
+
+function onEvCustomFindingInput() {
+  const title = document.getElementById('evCustomFinding').value.trim();
+  const data = parseEvidenceObject();
+  if (title && data && Object.prototype.hasOwnProperty.call(data, title)) {
+    loadEvidenceIntoBuilder(title);
+  } else {
+    updateEvSavedBadge();
+  }
+}
+
+function saveVisualEvidence() {
+  const title = getSelectedEvFindingTitle();
+  if (!title) {
+    toast('Please select or enter a finding title.', 'err');
+    const customInput = document.getElementById('evCustomFinding');
+    if (customInput.style.display !== 'none') customInput.focus();
+    return;
+  }
+
+  const data = parseEvidenceObject();
+  if (data === null) {
+    toast('Raw JSON is invalid. Fix or clear it in the Raw JSON tab first.', 'err');
+    return;
+  }
+
+  const note = document.getElementById('evNote').value.trim();
+  const lines = document.getElementById('evLines').value
+    .split(/\r?\n/)
+    .map(l => l.replace(/\r$/, ''))
+    .filter(l => l.trim().length > 0);
+  const highlight = document.getElementById('evHighlight').value
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean);
+
+  if (!note && lines.length === 0 && highlight.length === 0) {
+    toast('Please enter a note or at least one request/response line.', 'err');
+    return;
+  }
+
+  data[title] = { note, lines, highlight };
+  document.getElementById('wizEvidence').value = JSON.stringify(data, null, 2);
+  validateEvidenceField();
+  populateEvFindingSelect(false);
+  const sel = document.getElementById('evFindingSelect');
+  if (Array.from(sel.options).some(o => o.value === title)) {
+    sel.value = title;
+    document.getElementById('evCustomFinding').style.display = 'none';
+  }
+  updateEvSavedBadge();
+  renderEvidenceChips();
+  safeCreateIcons();
+  toast(`Saved evidence for "${title}"`, 'ok');
+}
+
+function editEvidenceChip(title) {
+  switchEvidenceTab('visual');
+  const sel = document.getElementById('evFindingSelect');
+  const customInput = document.getElementById('evCustomFinding');
+  if (Array.from(sel.options).some(o => o.value === title)) {
+    sel.value = title;
+    customInput.style.display = 'none';
+  } else {
+    sel.value = '__custom__';
+    customInput.style.display = 'block';
+    customInput.value = title;
+  }
+  loadEvidenceIntoBuilder(title);
+  renderEvidenceChips();
+}
+
+function removeEvidenceChip(title) {
+  const data = parseEvidenceObject();
+  if (!data || !Object.prototype.hasOwnProperty.call(data, title)) return;
+  delete data[title];
+  const keys = Object.keys(data);
+  document.getElementById('wizEvidence').value = keys.length ? JSON.stringify(data, null, 2) : '';
+  validateEvidenceField();
+  populateEvFindingSelect(true);
+  if (getSelectedEvFindingTitle() === title) {
+    loadEvidenceIntoBuilder(title);
+  } else {
+    updateEvSavedBadge();
+  }
+  renderEvidenceChips();
+  toast(`Removed evidence for "${title}"`, 'info');
+}
+
+function renderEvidenceChips() {
+  const wrap = document.getElementById('evAttachedWrap');
+  const chipsEl = document.getElementById('evAttachedChips');
+  const countEl = document.getElementById('evAttachedCount');
+  if (!wrap || !chipsEl) return;
+
+  const data = parseEvidenceObject();
+  if (!data) {
+    wrap.style.display = 'none';
+    return;
+  }
+  const entries = Object.entries(data);
+  if (entries.length === 0) {
+    wrap.style.display = 'none';
+    chipsEl.innerHTML = '';
+    return;
+  }
+
+  const activeTitle = getSelectedEvFindingTitle();
+  countEl.textContent = String(entries.length);
+  wrap.style.display = 'block';
+  chipsEl.innerHTML = entries.map(([title, entry]) => {
+    const lineCount = entry && Array.isArray(entry.lines) ? entry.lines.length : 0;
+    const isActive = title === activeTitle;
+    return `
+      <div class="ev-chip ${isActive ? 'active' : ''}">
+        <span class="ev-chip-title" data-ev-title="${esc(title)}" title="${esc(title)}">${esc(title)}</span>
+        <span class="ev-chip-count">${lineCount} ${lineCount === 1 ? 'line' : 'lines'}</span>
+        <button type="button" class="ev-chip-btn" data-ev-action="edit" data-ev-title="${esc(title)}" title="Edit">
+          <i data-lucide="pencil"></i><span>Edit</span>
+        </button>
+        <button type="button" class="ev-chip-btn del" data-ev-action="remove" data-ev-title="${esc(title)}" title="Remove">
+          <i data-lucide="trash-2"></i><span>Remove</span>
+        </button>
+      </div>
+    `;
+  }).join('');
+  safeCreateIcons();
+}
+
+function syncEvidenceFromRaw(prefillFirst = false) {
+  populateEvFindingSelect(true);
+  renderEvidenceChips();
+  const data = parseEvidenceObject();
+  if (prefillFirst && data) {
+    const keys = Object.keys(data);
+    const current = getSelectedEvFindingTitle();
+    if (current && Object.prototype.hasOwnProperty.call(data, current)) {
+      loadEvidenceIntoBuilder(current);
+    } else if (keys.length > 0) {
+      editEvidenceChip(keys[0]);
+    }
+  } else {
+    updateEvSavedBadge();
+  }
+}
+
+async function autoProbeEvidence() {
+  if (!state.scanRaw || !state.scanRaw.trim()) {
+    toast('กรุณาอัปโหลดไฟล์ scan.json ก่อน เพื่อให้ระบบดึง URL เป้าหมายมาทดสอบ', 'err');
+    return;
+  }
+  const btn = document.getElementById('btnAutoProbe');
+  const origHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner" style="width:13px;height:13px;border-width:2px;"></span><span>Probing...</span>';
+  try {
+    const res = await fetch('/api/probe-evidence', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scan: state.scanRaw })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Probe failed');
+    }
+    const existing = parseEvidenceObject() || {};
+    const merged = Object.assign({}, existing, data);
+    const count = Object.keys(data).length;
+    document.getElementById('wizEvidence').value = JSON.stringify(merged, null, 2);
+    validateEvidenceField();
+    syncEvidenceFromRaw(true);
+    toast(`ดึงหลักฐาน HTTP สำเร็จ ${count} รายการ`, 'ok');
+  } catch (e) {
+    toast('ดึงหลักฐานไม่สำเร็จ: ' + e.message, 'err');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = origHtml;
+    safeCreateIcons();
+  }
+}
+
+function downloadEvidenceJson() {
+  const val = document.getElementById('wizEvidence').value.trim();
+  if (!val) {
+    toast('No evidence to download yet. Save at least one finding first.', 'info');
+    return;
+  }
+  const data = parseEvidenceObject();
+  if (!data || Object.keys(data).length === 0) {
+    toast('Evidence JSON is invalid or empty. Please fix it before downloading.', 'err');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'evidence.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast('Downloaded evidence.json', 'ok');
+}
+
+function validateEvidenceField() {
+  const val = document.getElementById('wizEvidence').value.trim();
+  const badge = document.getElementById('evidenceValidBadge');
+  if (!val) {
+    badge.style.display = 'none';
+    return true;
+  }
+  badge.style.display = 'inline-flex';
+  try {
+    JSON.parse(val);
+    badge.className = 'badge badge-active';
+    badge.textContent = 'Valid JSON';
+    return true;
+  } catch (_) {
+    badge.className = 'badge badge-failed';
+    badge.textContent = 'Invalid JSON';
+    return false;
+  }
+}
+
+function extractScanMetadata(obj, filename) {
+  let env = '';
+  let url = '';
+  let count = 0;
+
+  if (obj && typeof obj === 'object') {
+    env = obj.environment || obj.projectName || obj.project || obj.applicationName ||
+          (obj.application && obj.application.name) || (obj.scanInfo && obj.scanInfo.environment) ||
+          obj.name || '';
+    url = obj.target_url || obj.targetUrl || obj.url || obj.target || obj.baseUrl ||
+          (obj.scanInfo && (obj.scanInfo.url || obj.scanInfo.targetUrl)) || '';
+
+    const arr = obj.findings || obj.results || obj.vulnerabilities || obj.issues || obj.alerts;
+    if (Array.isArray(arr)) {
+      count = arr.length;
+    } else if (Array.isArray(obj.queries)) {
+      count = obj.queries.reduce((acc, q) => acc + (Array.isArray(q.results) ? q.results.length : 1), 0);
+    } else if (obj.scanResults && Array.isArray(obj.scanResults)) {
+      count = obj.scanResults.length;
+    } else if (Array.isArray(obj)) {
+      count = obj.length;
+    }
+    if (!url && Array.isArray(arr) && arr[0]) {
+      url = arr[0].url || arr[0].endpoint || (Array.isArray(arr[0].endpoints) ? arr[0].endpoints[0] : '') || '';
+    }
+  }
+  if (!env) env = filename.replace(/\.json$/i, '');
+  return { env: String(env), url: String(url || 'N/A'), count };
+}
+
+function handleScanFile(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const raw = String(reader.result || '');
+    let parsed;
+    try {
+      parsed = JSON.parse(raw);
+    } catch (e) {
+      toast('Invalid JSON file. Please upload a valid scan.json.', 'err');
+      return;
+    }
+    state.scanRaw = raw;
+    state.scanParsed = parsed;
+    state.scanFileName = file.name;
+    state.scanMeta = extractScanMetadata(parsed, file.name);
+
+    const titleEl = document.getElementById('wizTitle');
+    if (!titleEl.value.trim()) {
+      titleEl.value = state.scanMeta.env || file.name.replace(/\.json$/i, '');
+    }
+
+    const preview = document.getElementById('scanPreview');
+    preview.style.display = 'flex';
+    preview.innerHTML = `
+      <div style="min-width:0; flex:1;">
+        <div class="flex-row" style="gap:8px;">
+          <i data-lucide="file-json" style="width:18px;height:18px;color:var(--gold);"></i>
+          <strong style="font-size:14px;">${esc(file.name)}</strong>
+          <span class="badge badge-active">${(file.size / 1024).toFixed(1)} KB</span>
+        </div>
+        <div class="scan-meta">
+          <span><i data-lucide="layers" style="width:13px;height:13px;"></i>Env: <b>${esc(state.scanMeta.env)}</b></span>
+          <span><i data-lucide="globe" style="width:13px;height:13px;"></i>URL: <b class="mono">${esc(state.scanMeta.url)}</b></span>
+          <span><i data-lucide="shield-alert" style="width:13px;height:13px;"></i>Findings: <b>${state.scanMeta.count}</b></span>
+        </div>
+      </div>
+      <button type="button" class="btn btn-ghost btn-icon" title="Remove file" onclick="clearScanFile()">
+        <i data-lucide="x"></i>
+      </button>
+    `;
+    document.getElementById('btnStep1Next').disabled = false;
+    populateEvFindingSelect(true);
+    const currentTitle = getSelectedEvFindingTitle();
+    if (currentTitle) loadEvidenceIntoBuilder(currentTitle);
+    renderEvidenceChips();
+    safeCreateIcons();
+  };
+  reader.readAsText(file);
+}
+
+function clearScanFile() {
+  state.scanRaw = '';
+  state.scanParsed = null;
+  state.scanFileName = '';
+  document.getElementById('scanFileInput').value = '';
+  document.getElementById('scanPreview').style.display = 'none';
+  document.getElementById('btnStep1Next').disabled = true;
+  populateEvFindingSelect(false);
+}
+
+function goWizardStep(step) {
+  if (step === 2 && !state.scanRaw) {
+    toast('Please upload scan.json first.', 'err');
+    return;
+  }
+  if (step === 2 && !validateEvidenceField()) {
+    toast('Evidence JSON is invalid. Fix or clear it before continuing.', 'err');
+    return;
+  }
+  state.wizStep = step;
+  document.getElementById('wizardStep1').style.display = step === 1 ? 'block' : 'none';
+  document.getElementById('wizardStep2').style.display = step === 2 ? 'block' : 'none';
+  document.getElementById('wizardProgress').style.display = 'none';
+  document.getElementById('wizardError').style.display = 'none';
+  document.getElementById('wizardStepper').style.display = 'flex';
+
+  const s1 = document.getElementById('stepInd1');
+  const s2 = document.getElementById('stepInd2');
+  const line = document.getElementById('stepLine');
+
+  s1.className = 'step-item clickable ' + (step === 1 ? 'active' : 'done');
+  s2.className = 'step-item ' + (step === 2 ? 'active' : '');
+  line.className = 'step-line ' + (step === 2 ? 'done' : '');
+
+  if (step === 2) {
+    loadOrgs().then(populateWizardOrgSelect);
+  }
+  safeCreateIcons();
+}
+
+function populateWizardOrgSelect() {
+  const sel = document.getElementById('wizOrgSelect');
+  if (!sel) return;
+  const prev = state.wizOrgId || sel.value;
+  let html = `<option value="__new__" style="color:#F0B90B;font-weight:700;">+ Add New Organization...</option>`;
+  html += `<option value="">— No Organization (Standalone Report) —</option>`;
+  for (const org of state.orgs) {
+    html += `<option value="${esc(org.id)}">${esc(org.name)}${org.subtitle ? ' — ' + esc(org.subtitle) : ''}</option>`;
+  }
+  sel.innerHTML = html;
+  if (prev && prev !== '__new__' && state.orgs.some(o => o.id === prev)) {
+    sel.value = prev;
+  } else if (state.orgs.length > 0 && !prev) {
+    sel.value = state.orgs[0].id;
+    state.wizOrgId = state.orgs[0].id;
+  } else {
+    sel.value = '';
+  }
+}
+
+function onWizOrgSelectChange(sel) {
+  if (sel.value === '__new__') {
+    sel.value = state.wizOrgId || '';
+    openOrgModal(null, true);
+  } else {
+    state.wizOrgId = sel.value;
+  }
+}
+
+function selectWizardTemplate(style) {
+  state.wizStyle = style;
+  document.querySelectorAll('#wizTemplateCards .tpl-choice').forEach(el => {
+    el.classList.toggle('selected', el.dataset.style === style);
+  });
+}
+
+function resetWizard() {
+  clearScanFile();
+  document.getElementById('wizTitle').value = '';
+  document.getElementById('wizEvidence').value = '';
+  document.getElementById('evNote').value = '';
+  document.getElementById('evLines').value = '';
+  document.getElementById('evHighlight').value = '';
+  document.getElementById('evCustomFinding').value = '';
+  document.getElementById('wizLlm').checked = true;
+  validateEvidenceField();
+  switchEvidenceTab('visual');
+  populateEvFindingSelect(false);
+  updateEvLineCountHint();
+  renderEvidenceChips();
+  goWizardStep(1);
+}
+
+async function submitGenerateReport() {
+  if (!state.scanRaw) {
+    toast('Missing scan.json', 'err');
+    return;
+  }
+  const btn = document.getElementById('btnGenerate');
+  btn.disabled = true;
+
+  const payload = {
+    scan: state.scanRaw,
+    style: state.wizStyle || 'ncsa',
+    evidence: document.getElementById('wizEvidence').value.trim(),
+    auto_probe: document.getElementById('wizAutoProbe').checked,
+    llm: document.getElementById('wizLlm').checked,
+    org_id: (document.getElementById('wizOrgSelect').value === '__new__' ? '' : document.getElementById('wizOrgSelect').value) || null,
+    title: document.getElementById('wizTitle').value.trim() || state.scanMeta.env || 'VA Report'
+  };
+
+  try {
+    const res = await api('/api/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    startPollingJob(res.id);
+  } catch (e) {
+    btn.disabled = false;
+    toast(`Failed to start report: ${e.message}`, 'err');
+  }
+}
+
+function startPollingJob(jobId) {
+  if (state.pollTimer) clearInterval(state.pollTimer);
+  state.activeJobId = jobId;
+  state.pollStartedAt = Date.now();
+
+  document.getElementById('wizardStepper').style.display = 'none';
+  document.getElementById('wizardStep1').style.display = 'none';
+  document.getElementById('wizardStep2').style.display = 'none';
+  document.getElementById('wizardError').style.display = 'none';
+  document.getElementById('wizardProgress').style.display = 'block';
+  document.getElementById('progressJobId').textContent = jobId;
+  document.getElementById('progressLog').textContent = 'Job queued. Starting analysis pipeline...';
+  updateGlobalStatus(true, 'Generating...');
+
+  const poll = async () => {
+    const elapsed = Math.floor((Date.now() - state.pollStartedAt) / 1000);
+    document.getElementById('progressElapsed').textContent = `${elapsed}s elapsed`;
+    try {
+      const job = await api(`/api/job/${encodeURIComponent(jobId)}`);
+      if (job.messages && job.messages.length) {
+        document.getElementById('progressLog').textContent = job.messages.join('\n');
+      }
+      if (job.status === 'done') {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+        document.getElementById('btnGenerate').disabled = false;
+        updateGlobalStatus(false, 'Ready');
+        toast('Report generated successfully!', 'ok');
+        await Promise.all([loadOrgs(), loadJobs()]);
+        goWizardStep(1);
+        openReportDrawer(job.id);
+      } else if (job.status === 'failed') {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+        document.getElementById('btnGenerate').disabled = false;
+        updateGlobalStatus(false, 'Ready');
+        document.getElementById('wizardProgress').style.display = 'none';
+        document.getElementById('wizardError').style.display = 'block';
+        document.getElementById('wizardErrorText').textContent = job.error || 'Unknown error occurred.';
+        safeCreateIcons();
+      }
+    } catch (e) {
+      // keep polling on transient network error
+    }
+  };
+
+  poll();
+  state.pollTimer = setInterval(poll, 1500);
+}
+
+function backToWizardFromError() {
+  goWizardStep(2);
+}
+
+// ============================================================
+// VIEW 2: ORGANIZATIONS DIRECTORY
+// ============================================================
+function setOrgViewMode(mode) {
+  state.orgViewMode = mode;
+  document.getElementById('orgViewGridBtn').classList.toggle('active', mode === 'grid');
+  document.getElementById('orgViewListBtn').classList.toggle('active', mode === 'list');
+  renderOrgsView();
+}
+
+function renderOrgsView() {
+  const container = document.getElementById('orgsContainer');
+  const q = (document.getElementById('orgSearch').value || '').trim().toLowerCase();
+  const statusF = document.getElementById('orgStatusFilter').value;
+
+  const filtered = state.orgs.filter(o => {
+    const matchQ = !q ||
+      (o.name || '').toLowerCase().includes(q) ||
+      (o.subtitle || '').toLowerCase().includes(q) ||
+      (o.location || '').toLowerCase().includes(q);
+    const matchS = statusF === 'all' || (o.status || 'Active') === statusF;
+    return matchQ && matchS;
+  });
+
+  if (state.orgViewMode === 'grid') {
+    let html = `<div class="grid-cards">
+      <div class="add-card" onclick="openOrgModal()">
+        <div class="add-card-circle"><i data-lucide="plus"></i></div>
+        <div style="font-weight:700; font-size:14.5px;">+ Add New Organization</div>
+        <div class="muted" style="font-size:12px; margin-top:4px;">Create a client profile to organize VA reports</div>
+      </div>`;
+
+    for (const org of filtered) {
+      const iconName = org.icon || 'building-2';
+      const isAct = (org.status || 'Active') === 'Active';
+      html += `
+        <div class="card card-hover org-card" onclick="openOrgProfile('${esc(org.id)}')">
+          <div>
+            <div class="org-card-top">
+              <div class="org-avatar"><i data-lucide="${esc(iconName)}"></i></div>
+              <div class="flex-row" style="gap:4px;" onclick="event.stopPropagation()">
+                <span class="badge ${isAct ? 'badge-active' : 'badge-inactive'}">${esc(org.status || 'Active')}</span>
+                <button class="btn btn-ghost btn-icon btn-sm" title="Edit" onclick="openOrgModal('${esc(org.id)}')">
+                  <i data-lucide="pencil" style="width:14px;height:14px;"></i>
+                </button>
+                <button class="btn btn-ghost btn-icon btn-sm" title="Delete" onclick="confirmDeleteOrg('${esc(org.id)}')">
+                  <i data-lucide="trash-2" style="width:14px;height:14px;color:var(--critical);"></i>
+                </button>
+              </div>
+            </div>
+            <div class="org-name">${esc(org.name)}</div>
+            <div class="org-sub">${esc(org.subtitle || org.location || 'No description')}</div>
+          </div>
+          <div class="org-foot">
+            <span><i data-lucide="file-text" style="width:13px;height:13px;vertical-align:-2px;margin-right:4px;"></i><b>${org.report_count ?? 0}</b> Reports</span>
+            <span class="text-gold" style="font-weight:600;">View Profile →</span>
+          </div>
+        </div>
+      `;
+    }
+    html += `</div>`;
+    container.innerHTML = html;
+  } else {
+    if (!filtered.length) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon"><i data-lucide="building-2"></i></div>
+          <div style="font-weight:700; color:var(--text);">No organizations found</div>
+          <p class="muted" style="font-size:13px; margin:6px 0 16px;">Try adjusting your search or add a new organization.</p>
+          <button class="btn btn-gold btn-sm" onclick="openOrgModal()"><i data-lucide="plus"></i><span>Add Organization</span></button>
+        </div>`;
+      safeCreateIcons();
+      return;
+    }
+    let rows = filtered.map(org => {
+      const isAct = (org.status || 'Active') === 'Active';
+      return `
+        <tr class="clickable" onclick="openOrgProfile('${esc(org.id)}')">
+          <td>
+            <div class="flex-row" style="gap:10px;">
+              <div class="org-avatar" style="width:34px;height:34px;border-radius:8px;"><i data-lucide="${esc(org.icon || 'building-2')}" style="width:16px;height:16px;"></i></div>
+              <div>
+                <div style="font-weight:700;">${esc(org.name)}</div>
+                <div class="muted" style="font-size:12px;">${esc(org.subtitle || '')}</div>
+              </div>
+            </div>
+          </td>
+          <td class="muted">${esc(org.email || '—')}</td>
+          <td class="muted">${esc(org.location || '—')}</td>
+          <td><b>${org.report_count ?? 0}</b></td>
+          <td><span class="badge ${isAct ? 'badge-active' : 'badge-inactive'}">${esc(org.status || 'Active')}</span></td>
+          <td onclick="event.stopPropagation()" style="text-align:right;">
+            <button class="btn btn-ghost btn-icon btn-sm" onclick="openOrgModal('${esc(org.id)}')"><i data-lucide="pencil" style="width:14px;height:14px;"></i></button>
+            <button class="btn btn-ghost btn-icon btn-sm" onclick="confirmDeleteOrg('${esc(org.id)}')"><i data-lucide="trash-2" style="width:14px;height:14px;color:var(--critical);"></i></button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+    container.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Organization</th><th>Email</th><th>Location</th><th>Reports</th><th>Status</th><th style="text-align:right;">Actions</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  }
+  safeCreateIcons();
+}
+
+// ============================================================
+// VIEW 3: ORGANIZATION PROFILE & REPORTS HISTORY
+// ============================================================
+function openOrgProfile(orgId) {
+  state.currentOrgId = orgId;
+  state.currentOrgTab = 'reports';
+  navigate('org-profile', { orgId });
+}
+
+function switchOrgTab(tab) {
+  state.currentOrgTab = tab;
+  document.getElementById('orgTabReports').classList.toggle('active', tab === 'reports');
+  document.getElementById('orgTabDetails').classList.toggle('active', tab === 'details');
+  document.getElementById('orgReportsPane').style.display = tab === 'reports' ? 'block' : 'none';
+  document.getElementById('orgDetailsPane').style.display = tab === 'details' ? 'block' : 'none';
+}
+
+function setOrgRepViewMode(mode) {
+  state.orgRepViewMode = mode;
+  document.getElementById('orgRepGridBtn').classList.toggle('active', mode === 'grid');
+  document.getElementById('orgRepListBtn').classList.toggle('active', mode === 'list');
+  renderOrgReports();
+}
+
+function newReportForCurrentOrg() {
+  startNewReport(state.currentOrgId || '');
+}
+
+function renderOrgProfile() {
+  const org = state.orgs.find(o => o.id === state.currentOrgId);
+  if (!org) {
+    navigate('orgs');
+    return;
+  }
+  document.getElementById('orgBreadName').textContent = org.name;
+  const isAct = (org.status || 'Active') === 'Active';
+
+  document.getElementById('orgHeroContainer').innerHTML = `
+    <div class="org-hero">
+      <div class="org-hero-left">
+        <div class="org-hero-avatar">
+          <i data-lucide="${esc(org.icon || 'building-2')}" style="width:28px;height:28px;"></i>
+          <button class="org-hero-edit" title="Edit Organization" onclick="openOrgModal('${esc(org.id)}')">
+            <i data-lucide="pencil" style="width:12px;height:12px;"></i>
+          </button>
+        </div>
+        <div>
+          <div class="flex-row" style="gap:10px;">
+            <h1 style="margin:0; font-size:22px; font-weight:800;">${esc(org.name)}</h1>
+            <span class="badge ${isAct ? 'badge-active' : 'badge-inactive'}">${esc(org.status || 'Active')}</span>
+          </div>
+          ${org.subtitle ? `<div class="muted mt-1" style="font-size:13.5px;">${esc(org.subtitle)}</div>` : ''}
+          <div class="org-meta-row">
+            ${org.email ? `<span><i data-lucide="mail" style="width:14px;height:14px;color:var(--gold);"></i>${esc(org.email)}</span>` : ''}
+            ${org.phone ? `<span><i data-lucide="phone" style="width:14px;height:14px;color:var(--gold);"></i>${esc(org.phone)}</span>` : ''}
+            ${org.location ? `<span><i data-lucide="map-pin" style="width:14px;height:14px;color:var(--gold);"></i>${esc(org.location)}</span>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="flex-row">
+        <button class="btn btn-secondary" onclick="openOrgModal('${esc(org.id)}')">
+          <i data-lucide="pencil"></i><span>Edit Profile</span>
+        </button>
+        <button class="btn btn-gold" onclick="newReportForCurrentOrg()">
+          <i data-lucide="plus"></i><span>New Report</span>
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('orgDetailsPane').innerHTML = `
+    <div class="card">
+      <div class="flex-between mb-2">
+        <h3 style="margin:0; font-size:16px;">Organization Information</h3>
+        <div class="flex-row">
+          <button class="btn btn-secondary btn-sm" onclick="openOrgModal('${esc(org.id)}')"><i data-lucide="pencil"></i><span>Edit</span></button>
+          <button class="btn btn-danger btn-sm" onclick="confirmDeleteOrg('${esc(org.id)}')"><i data-lucide="trash-2"></i><span>Delete</span></button>
+        </div>
+      </div>
+      <div class="grid-2 mt-2">
+        <div><div class="muted" style="font-size:12px;">Organization Name</div><div style="font-weight:600;">${esc(org.name)}</div></div>
+        <div><div class="muted" style="font-size:12px;">Subtitle / Sector</div><div>${esc(org.subtitle || '—')}</div></div>
+        <div><div class="muted" style="font-size:12px;">Contact Email</div><div>${esc(org.email || '—')}</div></div>
+        <div><div class="muted" style="font-size:12px;">Phone</div><div>${esc(org.phone || '—')}</div></div>
+        <div><div class="muted" style="font-size:12px;">Location</div><div>${esc(org.location || '—')}</div></div>
+        <div><div class="muted" style="font-size:12px;">Created At</div><div class="mono" style="font-size:12.5px;">${esc(org.created_at || '—')}</div></div>
+      </div>
+    </div>
+  `;
+
+  switchOrgTab(state.currentOrgTab);
+  renderOrgReports();
+  safeCreateIcons();
+}
+
+function renderOrgReports() {
+  const container = document.getElementById('orgReportsContainer');
+  const q = (document.getElementById('orgReportSearch').value || '').trim().toLowerCase();
+  const f = document.getElementById('orgReportFilter').value;
+
+  const list = state.jobs.filter(j => {
+    if (j.org_id !== state.currentOrgId) return false;
+    const matchQ = !q ||
+      (j.title || '').toLowerCase().includes(q) ||
+      (j.environment || '').toLowerCase().includes(q) ||
+      (j.target_url || '').toLowerCase().includes(q);
+    let matchF = true;
+    if (f === 'ncsa' || f === 'aeon') matchF = (j.style || 'ncsa').toLowerCase() === f;
+    else if (f !== 'all') matchF = (j.status || '').toLowerCase() === f;
+    return matchQ && matchF;
+  });
+
+  if (!list.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon"><i data-lucide="folder-open"></i></div>
+        <div style="font-weight:700; color:var(--text);">No reports yet for this organization</div>
+        <p class="muted" style="font-size:13px; margin:6px 0 16px;">Upload a scan.json file to generate the first VA report.</p>
+        <button class="btn btn-gold btn-sm" onclick="newReportForCurrentOrg()"><i data-lucide="plus"></i><span>New Report for Org</span></button>
+      </div>`;
+    safeCreateIcons();
+    return;
+  }
+
+  if (state.orgRepViewMode === 'grid') {
+    container.innerHTML = `<div class="grid-cards">${list.map(renderFolderCard).join('')}</div>`;
+  } else {
+    container.innerHTML = renderReportsTable(list);
+  }
+  safeCreateIcons();
+}
+
+function renderFolderCard(j) {
+  const title = j.title || j.environment || j.id;
+  const fCount = (j.findings || []).length;
+  return `
+    <div class="card card-hover folder-card" onclick="openReportDrawer('${esc(j.id)}')">
+      <div>
+        <div class="folder-head">
+          <div class="folder-icon"><i data-lucide="folder"></i></div>
+          ${statusBadge(j.status)}
+        </div>
+        <div class="folder-title">${esc(title)}</div>
+        <div class="folder-url">${esc(j.target_url || j.environment || '—')}</div>
+        <div class="mt-2">${renderSevPills(j.findings || [])}</div>
+      </div>
+      <div class="folder-foot">
+        <span><i data-lucide="calendar" style="width:12px;height:12px;vertical-align:-1px;margin-right:4px;"></i>${esc((j.started || '').slice(0, 10))}</span>
+        <span><b>${fCount}</b> findings · <span class="text-gold">${esc((j.style || 'ncsa').toUpperCase())}</span></span>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================
+// VIEW 4: ALL REPORTS
+// ============================================================
+function setAllRepViewMode(mode) {
+  state.allRepViewMode = mode;
+  document.getElementById('allRepListBtn').classList.toggle('active', mode === 'list');
+  document.getElementById('allRepGridBtn').classList.toggle('active', mode === 'grid');
+  renderAllReports();
+}
+
+function populateAllReportsOrgFilter() {
+  const sel = document.getElementById('allRepOrgFilter');
+  const cur = sel.value;
+  let html = `<option value="all">All Organizations</option>`;
+  for (const o of state.orgs) {
+    html += `<option value="${esc(o.id)}">${esc(o.name)}</option>`;
+  }
+  sel.innerHTML = html;
+  if ([...sel.options].some(op => op.value === cur)) sel.value = cur;
+}
+
+function renderAllReports() {
+  const container = document.getElementById('allReportsContainer');
+  const q = (document.getElementById('allRepSearch').value || '').trim().toLowerCase();
+  const orgF = document.getElementById('allRepOrgFilter').value;
+  const tplF = document.getElementById('allRepTplFilter').value;
+  const stF = document.getElementById('allRepStatusFilter').value;
+
+  const list = state.jobs.filter(j => {
+    const matchQ = !q ||
+      (j.title || '').toLowerCase().includes(q) ||
+      (j.org_name || '').toLowerCase().includes(q) ||
+      (j.target_url || '').toLowerCase().includes(q) ||
+      (j.environment || '').toLowerCase().includes(q);
+    const matchOrg = orgF === 'all' || j.org_id === orgF;
+    const matchTpl = tplF === 'all' || (j.style || 'ncsa').toLowerCase() === tplF;
+    const matchSt = stF === 'all' || (j.status || '').toLowerCase() === stF;
+    return matchQ && matchOrg && matchTpl && matchSt;
+  });
+
+  if (!list.length) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon"><i data-lucide="file-text"></i></div>
+        <div style="font-weight:700; color:var(--text);">No reports match your filters</div>
+        <p class="muted" style="font-size:13px; margin:6px 0 16px;">Generate a new report from a scan.json file to get started.</p>
+        <button class="btn btn-gold btn-sm" onclick="startNewReport()"><i data-lucide="plus"></i><span>New Report</span></button>
+      </div>`;
+    safeCreateIcons();
+    return;
+  }
+
+  if (state.allRepViewMode === 'grid') {
+    container.innerHTML = `<div class="grid-cards">${list.map(renderFolderCard).join('')}</div>`;
+  } else {
+    container.innerHTML = renderReportsTable(list);
+  }
+  safeCreateIcons();
+}
+
+function renderReportsTable(list) {
+  const rows = list.map(j => {
+    const title = j.title || j.environment || j.id;
+    return `
+      <tr class="clickable" onclick="openReportDrawer('${esc(j.id)}')">
+        <td>
+          <div style="font-weight:700;">${esc(title)}</div>
+          <div class="mono muted" style="font-size:11.5px;">${esc(j.target_url || j.environment || '—')}</div>
+        </td>
+        <td>${j.org_name ? `<span class="badge badge-inactive">${esc(j.org_name)}</span>` : '<span class="muted">—</span>'}</td>
+        <td><span class="badge badge-gold">${esc((j.style || 'ncsa').toUpperCase())}</span></td>
+        <td>${renderSevPills(j.findings || [])}</td>
+        <td class="mono muted" style="font-size:12px;">${esc((j.started || '').slice(0, 16))}</td>
+        <td>${statusBadge(j.status)}</td>
+        <td onclick="event.stopPropagation()" style="text-align:right; white-space:nowrap;">
+          ${j.docx ? `<a class="btn btn-secondary btn-sm" href="/api/job/${encodeURIComponent(j.id)}/docx" title="Download DOCX"><i data-lucide="file-down"></i><span>DOCX</span></a>` : ''}
+          ${j.pdf ? `<a class="btn btn-secondary btn-sm" href="/api/job/${encodeURIComponent(j.id)}/pdf" title="Download PDF"><i data-lucide="file-down"></i><span>PDF</span></a>` : ''}
+          <button class="btn btn-ghost btn-icon btn-sm" title="View Details" onclick="openReportDrawer('${esc(j.id)}')"><i data-lucide="eye"></i></button>
+          <button class="btn btn-ghost btn-icon btn-sm" title="Delete" onclick="confirmDeleteJob('${esc(j.id)}')"><i data-lucide="trash-2" style="color:var(--critical);"></i></button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+
+  return `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Report &amp; Target URL</th>
+            <th>Organization</th>
+            <th>Template</th>
+            <th>Findings</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th style="text-align:right;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+// ============================================================
+// REPORT DETAIL DRAWER
+// ============================================================
+async function openReportDrawer(jobId) {
+  state.drawerJobId = jobId;
+  state.expandedFindings = new Set();
+  state.findingSeverityFilter = 'ALL';
+  state.findingSearch = '';
+
+  const overlay = document.getElementById('reportDrawerOverlay');
+  overlay.classList.add('open');
+  document.getElementById('drawerBody').innerHTML = `<div style="text-align:center;padding:60px;"><div class="spinner-ring"></div><div class="muted">Loading report details...</div></div>`;
+  safeCreateIcons();
+
+  try {
+    const job = await api(`/api/job/${encodeURIComponent(jobId)}`);
+    renderReportDrawer(job);
+  } catch (e) {
+    document.getElementById('drawerBody').innerHTML = `<div class="empty-state">Failed to load report: ${esc(e.message)}</div>`;
+  }
+}
+
+function closeReportDrawer() {
+  document.getElementById('reportDrawerOverlay').classList.remove('open');
+  state.drawerJobId = null;
+}
+
+function renderReportDrawer(job) {
+  document.getElementById('drawerStatusBadge').outerHTML = `<span id="drawerStatusBadge">${statusBadge(job.status)}</span>`;
+  document.getElementById('drawerTplBadge').textContent = formatTemplateName(job.style);
+  const orgBadge = document.getElementById('drawerOrgBadge');
+  if (job.org_name) {
+    orgBadge.style.display = 'inline-flex';
+    orgBadge.textContent = job.org_name;
+  } else {
+    orgBadge.style.display = 'none';
+  }
+  document.getElementById('drawerJobId').textContent = job.id;
+  document.getElementById('drawerTitle').textContent = job.title || job.environment || job.id;
+  document.getElementById('drawerUrl').textContent = job.target_url || job.environment || '';
+
+  const findings = (job.findings || []).slice().sort((a, b) => sevOrder(a.severity) - sevOrder(b.severity));
+  const counts = countSeverities(findings);
+
+  const body = document.getElementById('drawerBody');
+  body.innerHTML = `
+    <!-- Downloads & Stats -->
+    <div class="card mb-2" style="padding:16px 18px;">
+      <div class="flex-between" style="flex-wrap:wrap; gap:14px;">
+        <div class="flex-row" style="gap:18px;">
+          <div><div class="muted" style="font-size:11.5px;">Date</div><div style="font-weight:600;font-size:13px;">${esc(job.started || '—')}</div></div>
+          <div><div class="muted" style="font-size:11.5px;">Total Findings</div><div style="font-weight:700;font-size:14px;">${findings.length}</div></div>
+          <div><div class="muted" style="font-size:11.5px;">LLM Enriched</div><div style="font-weight:700;font-size:14px;color:var(--green);">${job.llm_used ?? 0}</div></div>
+          <div><div class="muted" style="font-size:11.5px;">Template Fallback</div><div style="font-weight:700;font-size:14px;">${job.template_used ?? 0}</div></div>
+        </div>
+        <div class="flex-row">
+          ${job.docx
+            ? `<a class="btn btn-gold btn-sm" href="/api/job/${encodeURIComponent(job.id)}/docx"><i data-lucide="download"></i><span>Download .docx</span></a>`
+            : `<button class="btn btn-secondary btn-sm" disabled>No .docx</button>`}
+          ${job.pdf
+            ? `<a class="btn btn-secondary btn-sm" href="/api/job/${encodeURIComponent(job.id)}/pdf"><i data-lucide="download"></i><span>Download .pdf</span></a>`
+            : `<button class="btn btn-secondary btn-sm" disabled>No .pdf</button>`}
+          <a class="btn btn-secondary btn-sm" href="/api/job/${encodeURIComponent(job.id)}/enrichment" target="_blank">
+            <i data-lucide="file-json"></i><span>enrichment.json</span>
+          </a>
+        </div>
+      </div>
+      ${job.error ? `<div class="mt-2" style="color:var(--critical); font-size:13px;"><b>Error:</b> ${esc(job.error)}</div>` : ''}
+    </div>
+
+    <!-- Findings Filter Toolbar -->
+    <div class="toolbar mt-3 mb-2">
+      <div class="toolbar-left">
+        <div class="search-box" style="max-width:280px;">
+          <i data-lucide="search"></i>
+          <input type="text" class="input" id="drawerFindSearch" placeholder="Search findings or CWE..." oninput="state.findingSearch=this.value; renderDrawerFindingsTable()">
+        </div>
+        <div class="flex-row" id="drawerSevFilters" style="gap:6px;">
+          ${['ALL', 'CRITICAL', 'HIGH', 'MEDIUM', 'LOW', 'INFO'].map(s => {
+            const cnt = s === 'ALL' ? findings.length : (counts[s] || 0);
+            if (s !== 'ALL' && cnt === 0) return '';
+            return `<button class="btn btn-sm ${state.findingSeverityFilter === s ? 'btn-gold' : 'btn-secondary'}" onclick="setDrawerSevFilter('${s}')">${s} (${cnt})</button>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div id="drawerFindingsWrap"></div>
+  `;
+
+  window._drawerFindings = findings;
+  renderDrawerFindingsTable();
+  safeCreateIcons();
+}
+
+function setDrawerSevFilter(sev) {
+  state.findingSeverityFilter = sev;
+  document.querySelectorAll('#drawerSevFilters button').forEach(b => {
+    const isThis = b.textContent.startsWith(sev + ' ');
+    b.className = `btn btn-sm ${isThis ? 'btn-gold' : 'btn-secondary'}`;
+  });
+  renderDrawerFindingsTable();
+}
+
+function toggleFindingExpand(idx) {
+  if (state.expandedFindings.has(idx)) state.expandedFindings.delete(idx);
+  else state.expandedFindings.add(idx);
+  renderDrawerFindingsTable();
+}
+
+function renderDrawerFindingsTable() {
+  const wrap = document.getElementById('drawerFindingsWrap');
+  const all = window._drawerFindings || [];
+  const q = (state.findingSearch || '').trim().toLowerCase();
+  const sevF = state.findingSeverityFilter;
+
+  const filtered = all.map((f, i) => ({ f, i })).filter(({ f }) => {
+    const matchSev = sevF === 'ALL' || (f.severity || 'INFO').toUpperCase() === sevF;
+    const matchQ = !q ||
+      (f.title || '').toLowerCase().includes(q) ||
+      (f.cwe || '').toLowerCase().includes(q) ||
+      (f.cwe_name || '').toLowerCase().includes(q);
+    return matchSev && matchQ;
+  });
+
+  if (!filtered.length) {
+    wrap.innerHTML = `<div class="empty-state" style="padding:32px;">No findings match the current filter.</div>`;
+    return;
+  }
+
+  const rows = filtered.map(({ f, i }) => {
+    const isExp = state.expandedFindings.has(i);
+    const sev = (f.severity || 'INFO').toUpperCase();
+    const isLlm = (f.source || '').toLowerCase().startsWith('llm');
+    const epCount = Array.isArray(f.endpoints) ? f.endpoints.length : 0;
+
+    let html = `
+      <tr class="finding-row clickable" onclick="toggleFindingExpand(${i})">
+        <td style="width:96px;"><span class="sev sev-${esc(sev)}">${esc(sev)}</span></td>
+        <td>
+          <div style="font-weight:600; color:var(--text);">
+            <i data-lucide="${isExp ? 'chevron-down' : 'chevron-right'}" style="width:14px;height:14px;vertical-align:-2px;margin-right:5px;color:var(--gold);"></i>
+            ${esc(f.title)}
+          </div>
+          <div class="flex-row mt-1" style="gap:6px; padding-left:20px;">
+            ${f.cwe ? `<span class="mono muted" style="font-size:11.5px;">${esc(f.cwe)}${f.cwe_name ? ' · ' + esc(f.cwe_name) : ''}</span>` : ''}
+            ${f.kev ? `<span class="sev sev-CRITICAL" style="font-size:10px;padding:1px 6px;">KEV</span>` : ''}
+            ${f.has_evidence ? `<span class="badge badge-gold" style="font-size:10.5px;padding:1px 7px;">Evidence</span>` : ''}
+          </div>
+        </td>
+        <td style="width:150px;">
+          <span class="badge ${isLlm ? 'badge-active' : 'badge-inactive'}">${esc(f.source || 'template')}</span>
+        </td>
+        <td style="width:95px; text-align:right;" class="muted">${epCount} URL${epCount === 1 ? '' : 's'}</td>
+      </tr>
+    `;
+
+    if (isExp) {
+      const eps = Array.isArray(f.endpoints) && f.endpoints.length
+        ? `<ol class="endpoint-list">${f.endpoints.map(ep => `<li>${esc(ep)}</li>`).join('')}</ol>`
+        : `<div class="muted" style="font-size:12.5px;">No endpoints listed</div>`;
+
+      const cves = Array.isArray(f.cves) && f.cves.length
+        ? `<div class="finding-sec-title">CVEs</div><div class="mono" style="font-size:12.5px;">${f.cves.map(esc).join(', ')}</div>`
+        : '';
+
+      html += `
+        <tr class="finding-detail">
+          <td colspan="4" style="padding:8px 14px 16px;">
+            <div class="finding-detail-box">
+              <div class="finding-sec-title">Description (คำอธิบาย)</div>
+              <div class="finding-text">${esc(f.description || '—')}</div>
+
+              <div class="finding-sec-title">Impact (ผลกระทบ)</div>
+              <div class="finding-text">${esc(f.impact || '—')}</div>
+
+              <div class="finding-sec-title">Resolution (แนวทางแก้ไข)</div>
+              <div class="finding-text">${esc(f.resolution || '—')}</div>
+
+              <div class="finding-sec-title">Affected Endpoints (${epCount})</div>
+              ${eps}
+              ${cves}
+              ${f.notes ? `<div class="finding-sec-title">Notes</div><div class="finding-text">${esc(f.notes)}</div>` : ''}
+            </div>
+          </td>
+        </tr>
+      `;
+    }
+    return html;
+  }).join('');
+
+  wrap.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Severity</th><th>Vulnerability &amp; CWE</th><th>Source</th><th style="text-align:right;">Endpoints</th></tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+  safeCreateIcons();
+}
+
+async function deleteCurrentDrawerReport() {
+  if (!state.drawerJobId) return;
+  confirmDeleteJob(state.drawerJobId, true);
+}
+
+// ============================================================
+// ORGANIZATION MODAL (CREATE / EDIT / DELETE)
+// ============================================================
+function renderIconPicker() {
+  const picker = document.getElementById('orgIconPicker');
+  picker.innerHTML = ORG_ICONS.map(ic => `
+    <div class="icon-opt ${state.selectedOrgIcon === ic ? 'selected' : ''}" onclick="selectOrgIcon('${ic}')">
+      <i data-lucide="${ic}" style="width:18px;height:18px;"></i>
+    </div>
+  `).join('');
+  safeCreateIcons();
+}
+
+function selectOrgIcon(ic) {
+  state.selectedOrgIcon = ic;
+  renderIconPicker();
+}
+
+function openOrgModal(orgId = null, selectAfterCreate = false) {
+  state.orgModalSelectAfterCreate = !!selectAfterCreate;
+  const org = orgId ? state.orgs.find(o => o.id === orgId) : null;
+
+  document.getElementById('orgModalTitle').textContent = org ? 'Edit Organization' : 'Add Organization';
+  document.getElementById('orgFormSubmitBtn').textContent = org ? 'Save Changes' : 'Create Organization';
+  document.getElementById('orgFormId').value = org ? org.id : '';
+  document.getElementById('orgFormName').value = org ? (org.name || '') : '';
+  document.getElementById('orgFormSubtitle').value = org ? (org.subtitle || '') : '';
+  document.getElementById('orgFormEmail').value = org ? (org.email || '') : '';
+  document.getElementById('orgFormPhone').value = org ? (org.phone || '') : '';
+  document.getElementById('orgFormLocation').value = org ? (org.location || '') : '';
+  document.getElementById('orgFormStatus').value = org ? (org.status || 'Active') : 'Active';
+  state.selectedOrgIcon = org && org.icon ? org.icon : 'building-2';
+  renderIconPicker();
+
+  document.getElementById('orgModalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('orgFormName').focus(), 60);
+  safeCreateIcons();
+}
+
+function closeOrgModal() {
+  document.getElementById('orgModalOverlay').classList.remove('open');
+}
+
+async function saveOrganization(e) {
+  e.preventDefault();
+  const id = document.getElementById('orgFormId').value.trim();
+  const body = {
+    name: document.getElementById('orgFormName').value.trim(),
+    subtitle: document.getElementById('orgFormSubtitle').value.trim(),
+    email: document.getElementById('orgFormEmail').value.trim(),
+    phone: document.getElementById('orgFormPhone').value.trim(),
+    location: document.getElementById('orgFormLocation').value.trim(),
+    icon: state.selectedOrgIcon || 'building-2',
+    status: document.getElementById('orgFormStatus').value || 'Active'
+  };
+
+  if (!body.name) {
+    toast('Organization name is required.', 'err');
+    return;
+  }
+
+  try {
+    let saved;
+    if (id) {
+      saved = await api(`/api/organizations/${encodeURIComponent(id)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      toast('Organization updated.', 'ok');
+    } else {
+      saved = await api('/api/organizations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      toast('Organization created.', 'ok');
+    }
+
+    closeOrgModal();
+    await loadOrgs();
+
+    if (state.orgModalSelectAfterCreate && saved && saved.id) {
+      state.wizOrgId = saved.id;
+      populateWizardOrgSelect();
+      document.getElementById('wizOrgSelect').value = saved.id;
+    }
+    if (state.view === 'orgs') renderOrgsView();
+    if (state.view === 'org-profile') renderOrgProfile();
+    if (state.view === 'create') populateWizardOrgSelect();
+  } catch (err) {
+    toast(`Error: ${err.message}`, 'err');
+  }
+}
+
+function confirmDeleteOrg(orgId) {
+  const org = state.orgs.find(o => o.id === orgId);
+  openConfirmModal(
+    'Delete Organization',
+    `Are you sure you want to delete "${org ? org.name : orgId}"? This action cannot be undone.`,
+    async () => {
+      try {
+        await api(`/api/organizations/${encodeURIComponent(orgId)}`, { method: 'DELETE' });
+        toast('Organization deleted.', 'ok');
+        await loadOrgs();
+        if (state.view === 'org-profile' && state.currentOrgId === orgId) {
+          navigate('orgs');
+        } else if (state.view === 'orgs') {
+          renderOrgsView();
+        }
+      } catch (err) {
+        toast(`Failed to delete: ${err.message}`, 'err');
+      }
+    }
+  );
+}
+
+function confirmDeleteJob(jobId, closeDrawerAfter = false) {
+  openConfirmModal(
+    'Delete Report',
+    'Are you sure you want to delete this VA report and its generated files?',
+    async () => {
+      try {
+        await api(`/api/job/${encodeURIComponent(jobId)}`, { method: 'DELETE' });
+        toast('Report deleted.', 'ok');
+        if (closeDrawerAfter) closeReportDrawer();
+        await Promise.all([loadOrgs(), loadJobs()]);
+        if (state.view === 'reports') renderAllReports();
+        if (state.view === 'org-profile') renderOrgProfile();
+      } catch (err) {
+        toast(`Failed to delete report: ${err.message}`, 'err');
+      }
+    }
+  );
+}
+
+// ============================================================
+// CONFIRMATION MODAL
+// ============================================================
+function openConfirmModal(title, message, onConfirm) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmMessage').textContent = message;
+  const btn = document.getElementById('confirmActionBtn');
+  btn.onclick = async () => {
+    closeConfirmModal();
+    await onConfirm();
+  };
+  document.getElementById('confirmOverlay').classList.add('open');
+  safeCreateIcons();
+}
+
+function closeConfirmModal() {
+  document.getElementById('confirmOverlay').classList.remove('open');
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeOrgModal();
+    closeConfirmModal();
+    closeReportDrawer();
+  }
+});
+
+window.addEventListener('DOMContentLoaded', async () => {
+  initWizardEvents();
+  await Promise.all([loadOrgs(), loadJobs()]);
+  populateWizardOrgSelect();
+  safeCreateIcons();
+});
+</script>
+</body>
+</html>

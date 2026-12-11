@@ -1,0 +1,9 @@
+/target/
+va_out/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+.DS_Store
+.env
+*.log
